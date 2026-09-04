@@ -1,0 +1,67 @@
+# H5 游戏厅（html5-games）
+
+> 19 款可直接游玩的 HTML5 小游戏合集 — 从 [html5-examples](../html5-examples) 平台的「游戏演示」模块独立拆分而来，解除 PC-only 限制，完整支持响应式布局与触屏操作。
+
+![技术栈](https://img.shields.io/badge/Vue-3.5-42b883) ![构建](https://img.shields.io/badge/Vite-5-646cff) ![语言](https://img.shields.io/badge/TypeScript-strict-3178c6) ![样式](https://img.shields.io/badge/Tailwind-v4-06b6d4) ![引擎](https://img.shields.io/badge/PixiJS-8-e60083)
+
+## 快速开始
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:5556
+```
+
+```bash
+pnpm build      # 生产构建
+pnpm preview    # 预览生产构建
+pnpm lint       # ESLint 检查（零错误）
+pnpm typecheck  # vue-tsc 类型检查
+```
+
+## 游戏目录（19 款）
+
+| 分类 | 游戏 | 操作 |
+|------|------|------|
+| 益智 | 接水管 · 2048 · 看你有多色 · 视频拼图 · 俄罗斯方块 | 点击 / 滑动 / 虚拟按键 |
+| 棋牌 | 五子棋（人机 + 双人） | 点击 |
+| 动作 | Flappy People · 飞机大战 · 无尽跑酷 · 坦克大战 · 是男人就下 100 层 · 弹球对战 · 太空侵略者 | 点按 / 拖动 / 虚拟按键 |
+| 休闲 | 极速飞车 · 泡泡风暴 · 贪吃蛇 · 花式桌球 · 打砖块 · 粒子烟花 | 点击 / 拖动 / 滑动 |
+
+全部游戏支持键盘 + 鼠标 + 触屏三种输入（个别游戏触屏需虚拟按键），音效为 WebAudio 实时合成（零素材依赖，全局静音开关持久化）。
+
+## 架构
+
+```text
+src/
+├── games/               # 19 款游戏 .vue（每款独立懒加载 chunk）
+├── pages/
+│   ├── GamesPage.vue    # 大厅：搜索防抖 / 分类筛选 / 随机排序 / URL 深链 / 键盘导航
+│   └── GameDetailPage.vue # 详情：import.meta.glob 静态映射，无运行时 SFC 编译器
+├── components/
+│   ├── games/GameShell.vue  # 统一游戏外壳（HUD / 音效 / 重开 / 暂停 / info 侧栏）
+│   ├── layout/          # AppHeader / CategorySidebar / SearchFilterBar / Pagination / SiteFooter
+│   └── common/          # AppIcon / AppButton / AppInput / CategoryChips
+├── composables/         # useGameAudio / useCanvas(Stage) / useAnimationLoop / 列表类
+├── config/games.ts      # 游戏元数据（分类 / 标签 / 排序）
+└── assets/main.css      # 设计令牌（dark-first，CSS 变量 + Tailwind v4 @theme）
+```
+
+要点：
+
+- **无后端依赖**：全部数据本地化，构建后是纯静态站点，可部署到任意静态托管。
+- **静态导入代替运行时编译**：游戏组件经 `import.meta.glob` 构建期代码分割，首屏不含任何游戏代码。
+- **设计令牌体系**：颜色 / 间距 / 圆角 / 动效全部走 CSS 变量，与主项目视觉语言一致。
+- **响应式**：断点 1280px（侧栏）/ 768px（网格收紧），GameShell info 栏 <1024px 折叠到舞台下方；触控目标 ≥44px，尊重 `prefers-reduced-motion`。
+- **最高分本地持久化**：每款游戏独立 `h5g:<id>-best` localStorage 键。
+
+## 路由
+
+| 路径 | 说明 |
+|------|------|
+| `/games` | 游戏大厅（`?q=&cat=&sort=&page=` 深链可分享） |
+| `/game/:id` | 游戏整屏页（隐藏顶栏，新标签页打开） |
+
+## 说明
+
+- 图标字体走 `material-symbols` npm 包（自托管，无在线 API 依赖）；设计字体经 Google Fonts 加载并带系统字体兜底。
+- 3 款 PixiJS 游戏（粒子烟花 / 弹球对战 / 太空侵略者）的封面为分类色渐变占位，可用截图脚本补齐。
