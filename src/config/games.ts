@@ -61,7 +61,9 @@ export const localGameCategories: GameCategoryMeta[] = [
   {
     id: 'casual',
     name: '休闲',
-    icon: 'ms:catching_pokemon',
+    // 注意：不可用 ms:catching_pokemon —— 该连字在 material-symbols@0.45.8 字体中缺失，
+    // 会以字面文本渲染并撑破侧栏（已实测），此处选用语义相近的 toys
+    icon: 'ms:toys',
     color: '#14b8a6',
     description: '轻松上手、随时来一局的经典街机小游戏。',
   },
