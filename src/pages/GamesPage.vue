@@ -169,21 +169,11 @@ function openRandomGame() {
   if (game) openGame(game)
 }
 
-// ─── 精选推荐（核心精选分组，sortOrder 前 4；仅无筛选第 1 页展示） ───
-const spotlightGames = computed<LocalGame[]>(() =>
-  localGames
-    .filter((g) => g.group === '核心精选')
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .slice(0, 4)
-)
+// ─── Hero 轮播池：当前筛选结果前 4 款（「Hero 即内容」，随筛选联动） ───
+const heroPool = computed<LocalGame[]>(() => filteredGames.value.slice(0, 4))
 
-const showSpotlight = computed(
-  () =>
-    filters.category === 'all' &&
-    filters.sort === 'latest' &&
-    !debouncedFilters.value.search.trim() &&
-    page.value === 1
-)
+/** 搜索时用户意图是看列表，收起大图 Hero */
+const showHero = computed(() => heroPool.value.length > 0 && !debouncedFilters.value.search.trim())
 
 const filterBarRef = ref<InstanceType<typeof SearchFilterBar> | null>(null)
 
@@ -225,16 +215,6 @@ const activeCategoryName = computed(() =>
   filters.category === 'all' ? '全部分类' : (localGameCategoryMap.get(filters.category)?.name ?? '')
 )
 
-/** Hero 描述：选中具体分类时展示该分类说明，否则展示总览简介 */
-const pageDescription = computed(() => {
-  if (filters.category !== 'all') {
-    const meta = localGameCategoryMap.get(filters.category)
-    const count = total.value
-    return `${meta?.description ?? ''}共 ${count} 款游戏。`
-  }
-  return `收录 ${localGames.length} 款可试玩的 HTML5 小游戏，涵盖益智、棋牌、动作与休闲四大类，点击卡片进入游戏页即可开玩。桌面与触屏均可操作。`
-})
-
 function handlePageChange(targetPage: number) {
   setPage(targetPage)
 }
@@ -257,13 +237,8 @@ function clearFilters() {
 
 <template>
   <div class="games-page">
-    <!-- ─── 门户 Hero ─── -->
-    <HeroSection
-      :total="localGames.length"
-      :category-count="localGameCategories.length"
-      :description="pageDescription"
-      @random="openRandomGame"
-    />
+    <!-- ─── 门户 Hero：精选轮播大图（搜索时收起） ─── -->
+    <HeroSection v-if="showHero" :games="heroPool" @open="openGame" @random="openRandomGame" />
 
     <!-- ─── 筛选工具栏 ─── -->
     <SearchFilterBar
@@ -303,23 +278,6 @@ function clearFilters() {
       />
 
       <div class="games-page__main">
-        <!-- 精选推荐：仅默认视图（全部分类 / 默认排序 / 无搜索词 / 第 1 页）展示 -->
-        <section v-if="showSpotlight" class="games-page__spotlight" aria-label="精选推荐">
-          <header class="section-head">
-            <h2 class="section-head__title"><span class="section-head__star">★</span> 精选推荐</h2>
-            <span class="section-head__meta">{{ spotlightGames.length }} 款核心精选</span>
-          </header>
-          <div class="spotlight-grid">
-            <GameCard
-              v-for="game in spotlightGames"
-              :key="game.id"
-              :game="game"
-              featured
-              @open="openGame"
-            />
-          </div>
-        </section>
-
         <!-- 全部游戏 -->
         <section class="games-page__all" aria-label="全部游戏">
           <header class="section-head">
@@ -410,9 +368,13 @@ function clearFilters() {
   color: rgb(var(--color-text-rgb) / 0.9);
 }
 
-.section-head__star {
-  color: rgb(var(--color-primary-rgb));
-  font-size: 0.875rem;
+.section-head__title::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(var(--color-primary-rgb));
+  box-shadow: 0 0 8px rgb(var(--color-primary-rgb) / 0.5);
 }
 
 .section-head__meta {
@@ -422,22 +384,11 @@ function clearFilters() {
   color: rgb(var(--color-text-secondary-rgb) / 0.6);
 }
 
-/* ─── 精选推荐 ─── */
-.games-page__spotlight {
-  margin-bottom: var(--space-8);
-}
-
-.spotlight-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-4);
-}
-
-/* ─── 全部游戏网格 ─── */
+/* ─── 全部游戏网格（紧凑密度：图即卡，一行可见更多） ─── */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--space-5) var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 14px;
 }
 
 /* ─── 空态 ─── */
@@ -510,25 +461,15 @@ function clearFilters() {
   }
 }
 
-/* 窄屏：精选 2 列、网格收紧、页边距压缩 */
-@media (max-width: 1023px) {
-  .spotlight-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
+/* 窄屏：网格更紧凑、页边距压缩 */
 @media (max-width: 767px) {
   .games-page {
     padding: var(--space-5) var(--space-4) var(--space-8);
   }
 
   .games-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: var(--space-4) var(--space-3);
-  }
-
-  .games-page__spotlight {
-    margin-bottom: var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
   }
 }
 </style>

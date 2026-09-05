@@ -1,15 +1,13 @@
 <script setup lang="ts">
 /**
- * GameCard - 游戏卡片（普通 / featured 精选两档）
+ * GameCard - 游戏卡片（「图即卡」形态，对齐主流游戏门户模式）
  *
- * 从 GamesPage 抽出并富化：
- * - 封面（缺图回退分类色渐变占位，组件内部管理）
- * - hover / 触屏 :active 播放浮层（▶ 圆钮 + 开玩）
- * - 标题 + 分类 pill + 描述（普通 1 行 / featured 2 行）+ 标签 chips（≤2）
- * - 键盘导航选中态（active 时分类色 outline）
+ * 调研结论（CrazyGames / Poki 类门户）：
+ * - 封面占卡片 100%，标题 + 分类压在底部渐变 scrim 上，无图下文字区
+ * - 文字量降到最低（标题 + 分类 pill + 精选角标）
+ * - hover / 触屏按压浮出播放浮层；键盘选中分类色 outline
  *
- * 分类色经 --cat-color 注入；attrs（含 data-card-index）透传根元素，
- * 供 useListShortcuts 的 scrollIntoView 定位。
+ * 分类色经 --cat-color 注入；attrs（含 data-card-index）透传根元素。
  */
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
@@ -19,13 +17,10 @@ import type { LocalGame } from '@/config/games'
 const props = withDefaults(
   defineProps<{
     game: LocalGame
-    /** 精选变体：描述 2 行、卡体更大气 */
-    featured?: boolean
     /** 键盘导航选中态 */
     active?: boolean
   }>(),
   {
-    featured: false,
     active: false,
   }
 )
@@ -42,13 +37,13 @@ const categoryColor = computed(
   () => localGameCategoryMap.get(props.game.category)?.color ?? 'rgb(var(--color-primary-rgb))'
 )
 const cardStyle = computed(() => ({ '--cat-color': categoryColor.value }))
-const visibleTags = computed(() => props.game.tags.slice(0, 2))
+const isFeatured = computed(() => props.game.group === '核心精选')
 </script>
 
 <template>
   <article
     class="game-card"
-    :class="{ 'is-keyboard-active': active, 'game-card--featured': featured }"
+    :class="{ 'is-keyboard-active': active }"
     :style="cardStyle"
     tabindex="0"
     role="link"
@@ -71,23 +66,21 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
         <span class="game-card__fallback-title">{{ game.title }}</span>
       </div>
 
-      <!-- 播放浮层：hover / 键盘选中 / 触屏按压均可见；不拦截卡片点击 -->
-      <div class="game-card__play" aria-hidden="true">
-        <span class="game-card__play-btn">
-          <AppIcon icon="ms:play_arrow" :size="26" />
-        </span>
-        <span class="game-card__play-text">开玩</span>
-      </div>
-    </div>
+      <!-- 精选角标：卡片上唯一的附加信息（门户惯例） -->
+      <span v-if="isFeatured" class="game-card__badge" aria-label="核心精选">★ 精选</span>
 
-    <div class="game-card__info">
-      <div class="game-card__meta">
+      <!-- 底部 scrim：标题 + 分类压图 -->
+      <div class="game-card__scrim">
         <h2 class="game-card__title">{{ game.title }}</h2>
         <span class="game-card__category">{{ categoryName }}</span>
       </div>
-      <p class="game-card__desc">{{ game.description }}</p>
-      <div v-if="visibleTags.length" class="game-card__tags">
-        <span v-for="tag in visibleTags" :key="tag" class="game-card__tag">{{ tag }}</span>
+
+      <!-- 播放浮层：hover / 键盘选中 / 触屏按压；不拦截卡片点击 -->
+      <div class="game-card__play" aria-hidden="true">
+        <span class="game-card__play-btn">
+          <AppIcon icon="ms:play_arrow" :size="28" />
+        </span>
+        <span class="game-card__play-text">开玩</span>
       </div>
     </div>
   </article>
@@ -95,8 +88,6 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
 
 <style scoped>
 .game-card {
-  display: flex;
-  flex-direction: column;
   cursor: pointer;
   position: relative;
 }
@@ -107,11 +98,7 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: rgb(var(--color-surface-dim-rgb));
-  border: 1px solid rgb(var(--color-text-rgb) / 0.06);
-  box-shadow:
-    0 1px 4px rgb(var(--color-shadow-rgb) / 0.04),
-    0 4px 12px rgb(var(--color-shadow-rgb) / 0.04);
-  contain: layout style;
+  border: 1px solid rgb(var(--color-text-rgb) / 0.07);
   transition:
     transform var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
@@ -123,24 +110,32 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
 .game-card.is-keyboard-active .game-card__preview {
   border-color: color-mix(
     in srgb,
-    var(--cat-color, rgb(var(--color-primary-rgb))) 40%,
+    var(--cat-color, rgb(var(--color-primary-rgb))) 45%,
     transparent
   );
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   box-shadow:
-    0 8px 24px rgb(var(--color-shadow-rgb) / 0.08),
-    0 2px 8px color-mix(in srgb, var(--cat-color) 12%, transparent);
+    0 10px 28px rgb(var(--color-shadow-rgb) / 0.4),
+    0 0 20px color-mix(in srgb, var(--cat-color) 18%, transparent);
 }
 
+/* 封面：深底展台策略——截图做轻度饱和/对比增强，让图成为页面最亮的元素 */
 .game-card__image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: saturate(1.12) contrast(1.05);
   transition: transform var(--duration-base) var(--ease-out);
 }
 
-/* ─── 封面加载失败回退（渐变 + 游戏名） ─── */
+.game-card:hover .game-card__image,
+.game-card:focus-visible .game-card__image,
+.game-card.is-keyboard-active .game-card__image {
+  transform: scale(1.06);
+}
+
+/* ─── 封面加载失败回退 ─── */
 .game-card__fallback {
   display: flex;
   flex-direction: column;
@@ -152,7 +147,7 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
   background:
     radial-gradient(
       60% 60% at 50% 30%,
-      color-mix(in srgb, var(--cat-color) 24%, transparent),
+      color-mix(in srgb, var(--cat-color) 26%, transparent),
       transparent 70%
     ),
     linear-gradient(160deg, rgb(var(--color-surface-rgb)), rgb(var(--color-surface-dim-rgb)));
@@ -166,13 +161,78 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
 .game-card__fallback-title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: rgb(var(--color-text-secondary-rgb));
+  color: rgb(var(--color-text-rgb));
 }
 
-.game-card:hover .game-card__image,
-.game-card:focus-visible .game-card__image,
-.game-card.is-keyboard-active .game-card__image {
-  transform: scale(1.05);
+/* ─── 精选角标 ─── */
+.game-card__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat-color, rgb(var(--color-primary-rgb))) 88%, black 12%);
+  color: rgb(12 12 18);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+/* ─── 底部 scrim（标题压图） ─── */
+.game-card__scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-3) var(--space-2);
+  background: linear-gradient(
+    to top,
+    rgb(4 4 8 / 0.88) 0%,
+    rgb(4 4 8 / 0.45) 65%,
+    transparent 100%
+  );
+}
+
+.game-card__title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  color: rgb(var(--color-text-rgb));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.game-card__category {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--cat-color, rgb(var(--color-primary-rgb))) 24%,
+    rgb(8 8 14 / 0.6)
+  );
+  color: color-mix(in srgb, var(--cat-color, rgb(var(--color-primary-rgb))) 85%, white 15%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* ─── 播放浮层 ─── */
@@ -185,7 +245,7 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  background: rgb(0 0 0 / 0.45);
+  background: rgb(4 4 8 / 0.5);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
   pointer-events: none;
@@ -202,13 +262,13 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  background: rgb(var(--color-surface-rgb) / 0.92);
+  background: rgb(var(--color-surface-rgb) / 0.94);
   border: 2px solid color-mix(in srgb, var(--cat-color) 70%, transparent);
   color: var(--cat-color, rgb(var(--color-primary-rgb)));
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
   transform: scale(0.9);
   transition: transform var(--duration-base) var(--ease-out);
 }
@@ -227,100 +287,15 @@ const visibleTags = computed(() => props.game.tags.slice(0, 2))
   color: rgb(var(--color-text-rgb));
 }
 
-/* ─── 信息区 ─── */
-.game-card__info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 0 4px;
-  margin-top: 10px;
-}
-
-.game-card__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.game-card__title {
-  margin: 0;
-  flex: 1;
-  min-width: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.006em;
-  line-height: 1.35;
-  color: rgb(var(--color-text-rgb));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color var(--duration-base) var(--ease-out);
-}
-
-.game-card:hover .game-card__title,
-.game-card:focus-visible .game-card__title,
-.game-card.is-keyboard-active .game-card__title {
-  color: var(--cat-color, rgb(var(--color-primary-rgb)));
-}
-
-.game-card__category {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cat-color, rgb(var(--color-primary-rgb))) 12%, transparent);
-  color: color-mix(in srgb, var(--cat-color, rgb(var(--color-primary-rgb))) 90%, transparent);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.6;
-}
-
-.game-card__desc {
-  margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: rgb(var(--color-text-secondary-rgb) / 0.85);
-}
-
-.game-card--featured .game-card__desc {
-  -webkit-line-clamp: 2;
-  min-height: calc(2 * 1.5 * 0.8125rem);
-}
-
-.game-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.game-card__tag {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgb(var(--color-text-rgb) / 0.05);
-  border: 1px solid rgb(var(--color-border-glass-rgb) / 0.14);
-  color: rgb(var(--color-text-secondary-rgb) / 0.8);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-/* ─── Keyboard Active（键盘导航选中态） ─── */
+/* ─── Keyboard Active ─── */
 .game-card.is-keyboard-active {
   outline: 3px solid
     color-mix(in srgb, var(--cat-color, rgb(var(--color-primary-rgb))) 60%, transparent);
-  outline-offset: 6px;
+  outline-offset: 4px;
   border-radius: var(--radius-lg);
 }
 
-/* ─── Reduced Motion（关闭上移/放大动效） ─── */
+/* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
   .game-card:hover .game-card__preview,
   .game-card:focus-visible .game-card__preview,
