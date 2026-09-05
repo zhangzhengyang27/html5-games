@@ -8,7 +8,6 @@ import { localGames, localGameCategories, localGameCategoryMap } from '@/config/
 import type { GameCategory, LocalGame } from '@/config/games'
 import type { ListFilterState } from '@/types'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
-import CategorySidebar from '@/components/layout/CategorySidebar.vue'
 import SearchFilterBar from '@/components/layout/SearchFilterBar.vue'
 import CategoryChips from '@/components/common/CategoryChips.vue'
 import Pagination from '@/components/layout/Pagination.vue'
@@ -195,21 +194,6 @@ const displayCategories = computed<FilterOption[]>(() => [
   ...categories.value,
 ])
 
-const sidebarItems = computed(() => [
-  {
-    id: 'all',
-    label: '全部游戏',
-    count: localGames.length,
-    icon: 'ms:sports_esports',
-  },
-  ...categories.value.map((cat) => ({
-    id: cat.id,
-    label: cat.name,
-    count: cat.count,
-    icon: localGameCategoryMap.get(cat.id as GameCategory)?.icon,
-  })),
-])
-
 /** 当前分类显示名（全部游戏区块标题的计数后缀） */
 const activeCategoryName = computed(() =>
   filters.category === 'all' ? '全部分类' : (localGameCategoryMap.get(filters.category)?.name ?? '')
@@ -268,54 +252,42 @@ function clearFilters() {
       </template>
     </SearchFilterBar>
 
-    <!-- ─── 主体：侧栏 + 内容列 ─── -->
-    <div class="games-page__layout">
-      <CategorySidebar
-        :items="sidebarItems"
-        :active-id="filters.category"
-        title="游戏类型"
-        @select="(id) => (filters.category = id as CategoryOption)"
-      />
+    <!-- ─── 全部游戏（分类筛选由工具栏 chips 承担） ─── -->
+    <section class="games-page__all" aria-label="全部游戏">
+      <header class="section-head">
+        <h2 class="section-head__title">全部游戏</h2>
+        <span class="section-head__meta">{{ total }} 款 · {{ activeCategoryName }}</span>
+      </header>
 
-      <div class="games-page__main">
-        <!-- 全部游戏 -->
-        <section class="games-page__all" aria-label="全部游戏">
-          <header class="section-head">
-            <h2 class="section-head__title">全部游戏</h2>
-            <span class="section-head__meta">{{ total }} 款 · {{ activeCategoryName }}</span>
-          </header>
-
-          <!-- 空态 -->
-          <div v-if="games.length === 0" class="games-page__empty">
-            <AppIcon icon="ms:search_off" :size="36" />
-            <h3 class="games-page__empty-title">没有找到匹配的游戏</h3>
-            <p class="games-page__empty-desc">换个关键词试试，或清除筛选条件浏览全部游戏。</p>
-            <button type="button" class="games-page__empty-reset" @click="clearFilters">
-              清除筛选
-            </button>
-          </div>
-
-          <div v-else class="games-grid">
-            <GameCard
-              v-for="(game, index) in games"
-              :key="game.id"
-              :game="game"
-              :active="keyboardActiveIndex === index"
-              :data-card-index="index"
-              @open="openGame"
-            />
-          </div>
-
-          <Pagination
-            :page="page"
-            :total-pages="totalPages"
-            :total="total"
-            :page-size="limit"
-            @update:page="handlePageChange"
-          />
-        </section>
+      <!-- 空态 -->
+      <div v-if="games.length === 0" class="games-page__empty">
+        <AppIcon icon="ms:search_off" :size="36" />
+        <h3 class="games-page__empty-title">没有找到匹配的游戏</h3>
+        <p class="games-page__empty-desc">换个关键词试试，或清除筛选条件浏览全部游戏。</p>
+        <button type="button" class="games-page__empty-reset" @click="clearFilters">
+          清除筛选
+        </button>
       </div>
-    </div>
+
+      <div v-else class="games-grid">
+        <GameCard
+          v-for="(game, index) in games"
+          :key="game.id"
+          :game="game"
+          :active="keyboardActiveIndex === index"
+          :data-card-index="index"
+          @open="openGame"
+        />
+      </div>
+
+      <Pagination
+        :page="page"
+        :total-pages="totalPages"
+        :total="total"
+        :page-size="limit"
+        @update:page="handlePageChange"
+      />
+    </section>
 
     <SiteFooter />
   </div>
@@ -334,17 +306,6 @@ function clearFilters() {
 /* ─── 布局 ─── */
 .games-page__toolbar {
   margin-bottom: var(--space-5);
-}
-
-.games-page__layout {
-  display: flex;
-  gap: var(--space-5);
-  align-items: flex-start;
-}
-
-.games-page__main {
-  flex: 1;
-  min-width: 0;
 }
 
 /* ─── 区块标题（mono 小标签风） ─── */
@@ -449,19 +410,7 @@ function clearFilters() {
   margin-right: var(--space-1);
 }
 
-/* ─── Responsive ─── */
-/* 平板：侧栏收起，chips 承担分类筛选 */
-@media (max-width: 1279px) {
-  .games-page__layout {
-    display: block;
-  }
-
-  .games-page__layout > :first-child {
-    display: none;
-  }
-}
-
-/* 窄屏：网格更紧凑、页边距压缩 */
+/* ─── Responsive：窄屏网格更紧凑 ─── */
 @media (max-width: 767px) {
   .games-page {
     padding: var(--space-5) var(--space-4) var(--space-8);

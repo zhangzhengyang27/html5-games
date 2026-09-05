@@ -126,7 +126,6 @@
 
     /* 布局令牌（侧栏宽度 + 页面 padding） */
     --header-height: 4rem; /* AppHeader 固定高度 64px */
-    --sidebar-width: 240px; /* 列表页分类侧栏宽度 */
     --page-padding-x: 2.5rem; /* 桌面端页面左右 padding 40px */
 
     /* 阴影层级令牌 */
