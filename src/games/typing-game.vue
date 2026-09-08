@@ -94,6 +94,7 @@ function togglePause() {
 }
 function restart() {
   cancelAnimationFrame(raf)
+  fullReset()
   start()
 }
 
@@ -285,10 +286,13 @@ function roundRect(x, y, w, h, r) {
 }
 
 function onKeyDown(e) {
+  if (e.key === 'Escape') { togglePause(); e.preventDefault(); return }
   if (status.value !== 'running') {
     if (e.key === ' ' && (status.value === 'idle' || status.value === 'over')) {
       e.preventDefault()
       start()
+    } else if (status.value === 'paused' && e.key === ' ') {
+      togglePause()
     }
     return
   }
@@ -298,8 +302,6 @@ function onKeyDown(e) {
   } else if (e.key === 'Backspace') {
     e.preventDefault()
     currentInput.value = currentInput.value.slice(0, -1)
-  } else if (e.key === 'Escape') {
-    togglePause()
   } else if (/^[a-zA-Z]$/.test(e.key) && currentInput.value.length < 12) {
     currentInput.value += e.key.toLowerCase()
     play('click')

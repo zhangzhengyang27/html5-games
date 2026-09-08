@@ -173,10 +173,16 @@ function tryJump(side) {
     gotCoin = target.cells[0].coin
   } else {
     // double：点击左半→左格，右半→右格
-    landLane = side
-    const cell = target.cells.find((c) => c.lane === side)
+    // 空格键(center)在双格行自动选择离角色当前位置更近的格子，避免秒死
+    let effectiveSide = side
+    if (side === 'center') {
+      const leftDist = Math.abs(charX - LANES.left)
+      const rightDist = Math.abs(charX - LANES.right)
+      effectiveSide = leftDist <= rightDist ? 'left' : 'right'
+    }
+    landLane = effectiveSide
+    const cell = target.cells.find((c) => c.lane === effectiveSide)
     if (!cell) {
-      // 双格只有左右，side 一定是 left/right，不会到这里
       gameOver()
       return
     }

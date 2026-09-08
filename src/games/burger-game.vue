@@ -94,6 +94,7 @@ function start() {
 }
 function restart() {
   cancelAnimationFrame(raf)
+  fullReset()
   start()
 }
 

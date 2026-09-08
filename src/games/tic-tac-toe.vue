@@ -31,6 +31,7 @@ const scores = ref(readScores())
 const aiThinking = ref(false)
 
 let ctx = null
+let aiTimer = 0
 
 function readScores() {
   try {
@@ -151,6 +152,7 @@ function aiMove() {
 }
 
 function placePiece(idx) {
+  if (status.value !== 'running') return
   if (board.value[idx] !== null) return
   const newBoard = [...board.value]
   newBoard[idx] = currentPlayer.value
@@ -177,7 +179,7 @@ function placePiece(idx) {
     // 如果轮到 AI，延迟落子
     if (isAiTurn()) {
       aiThinking.value = true
-      setTimeout(() => {
+      aiTimer = setTimeout(() => {
         aiThinking.value = false
         aiMove()
       }, 400)
@@ -187,6 +189,7 @@ function placePiece(idx) {
 }
 
 function start() {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = 0 }
   unlock()
   board.value = Array(9).fill(null)
   currentPlayer.value = 'X'
@@ -373,7 +376,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  // 无定时器需要清理（setTimeout 由游戏状态控制）
+  if (aiTimer) clearTimeout(aiTimer)
 })
 
 watch(muted, (m) => {

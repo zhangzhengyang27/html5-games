@@ -106,6 +106,7 @@ function togglePause() {
 }
 function restart() {
   cancelAnimationFrame(raf)
+  fullReset()
   start()
 }
 

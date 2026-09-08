@@ -42,6 +42,7 @@ const timeLeft = ref(60)
 const status = ref('idle') // idle | casting | sinking | reeling | levelup | over | won
 const newRecord = ref(false)
 const caughtInfo = ref('')
+const gameStarted = ref(false)
 
 let ctx = null
 let raf = 0
@@ -82,18 +83,21 @@ function fullReset() {
   spawnTimer = 0
   elapsed = 0
   levelupTimer = 0
+  gameStarted.value = false
 }
 
 function start() {
   unlock()
   if (status.value === 'over' || status.value === 'won' || status.value === 'idle') fullReset()
   status.value = 'idle'
+  gameStarted.value = true
   lastTs = 0
   play('start')
   loop()
 }
 function restart() {
   cancelAnimationFrame(raf)
+  fullReset()
   start()
 }
 
@@ -554,7 +558,7 @@ watch(muted, (m) => {
     </template>
 
     <template #overlay>
-      <div v-if="status === 'idle' && score === 0" class="gs-overlay">
+      <div v-if="status === 'idle' && score === 0 && !gameStarted" class="gs-overlay">
         <div class="gs-card">
           <div class="gs-emoji">🎣</div>
           <h2 class="gs-title">钓鱼</h2>

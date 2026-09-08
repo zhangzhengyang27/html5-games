@@ -112,6 +112,11 @@ function start() {
   nextRound()
 }
 
+function restart() {
+  fullReset()
+  start()
+}
+
 function nextRound() {
   round.value++
   sequence.push(Math.floor(Math.random() * 4))
@@ -166,6 +171,7 @@ function handleClick(x, y) {
 }
 
 function pressButton(id) {
+  if (playerIndex >= sequence.length) return
   litButton = id
   playTone(BUTTONS[id].freq, 0.25)
   draw()
@@ -323,7 +329,7 @@ watch(muted, (m) => {
     :paused="false"
     accent="#8b5cf6"
     instructions="观看亮灯序列后按相同顺序点击 · 每轮序列 +1，速度渐快"
-    @restart="start"
+    @restart="restart"
     @toggle-pause="() => {}"
   >
     <template #hud>
