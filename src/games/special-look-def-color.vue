@@ -99,7 +99,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const BEST_KEY = 'h5g:special-look-def-color-best'
 const START_LIVES = 3
@@ -177,6 +177,7 @@ function reset() {
   buildLevel()
   state.value = 'running'
   last = 0
+  ensureLoop()
   play('start')
 }
 
@@ -184,6 +185,7 @@ function resume() {
   if (state.value === 'paused') {
     state.value = 'running'
     last = 0
+    ensureLoop()
   }
 }
 function togglePause() {
@@ -233,24 +235,29 @@ function pick(i) {
 }
 
 function loop(ts) {
+  if (state.value !== 'running') {
+    raf = 0
+    return
+  }
   const dt = last ? (ts - last) / 1000 : 0
   last = ts
-  if (state.value === 'running') {
-    timeLeft.value -= dt
-    if (timeLeft.value <= 0) {
-      timeLeft.value = 0
-      combo.value = 0
-      lives.value -= 1
-      play('error')
-      if (lives.value <= 0) {
-        gameOver()
-      } else {
-        tip.value = '超时！生命 -1'
-        buildLevel()
-      }
+  timeLeft.value -= dt
+  if (timeLeft.value <= 0) {
+    timeLeft.value = 0
+    combo.value = 0
+    lives.value -= 1
+    play('error')
+    if (lives.value <= 0) {
+      gameOver()
+    } else {
+      tip.value = '超时！生命 -1'
+      buildLevel()
     }
   }
   raf = requestAnimationFrame(loop)
+}
+function ensureLoop() {
+  if (!raf) raf = requestAnimationFrame(loop)
 }
 
 function onKey(e) {
@@ -265,14 +272,12 @@ function onKey(e) {
 onMounted(() => {
   buildLevel()
   window.addEventListener('keydown', onKey)
-  raf = requestAnimationFrame(loop)
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
+  raf = 0
   window.removeEventListener('keydown', onKey)
 })
-
-void muted
 </script>
 
 <style scoped>

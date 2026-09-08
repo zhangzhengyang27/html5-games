@@ -68,7 +68,9 @@ const newRecord = ref(false)
 let ctx = null
 let bird = null
 let pipes = []
-let frame = 0
+let spawnAcc = 0
+let bgOffset = 0
+let lastTs = 0
 
 const { startLoop, registerTargetEvent } = useAnimationLoop({ pauseWhenHidden: true })
 
@@ -90,7 +92,9 @@ function writeBest(v) {
 function reset() {
   bird = { x: 180, y: 220, vy: 0, r: 18, rotation: 0 }
   pipes = []
-  frame = 0
+  spawnAcc = 0
+  bgOffset = 0
+  lastTs = 0
   score.value = 0
   newRecord.value = false
 }
@@ -137,16 +141,19 @@ function spawnPipe(canvas) {
   })
 }
 
-function updateGame(canvas) {
-  frame += 1
-  if (frame % 110 === 0) spawnPipe(canvas)
+function updateGame(canvas, factor) {
+  spawnAcc += factor
+  if (spawnAcc >= 110) {
+    spawnAcc = 0
+    spawnPipe(canvas)
+  }
 
-  bird.vy += 0.28
-  bird.y += bird.vy
+  bird.vy += 0.28 * factor
+  bird.y += bird.vy * factor
   bird.rotation = Math.max(-0.45, Math.min(1.25, bird.vy / 8))
 
   for (const pipe of pipes) {
-    pipe.x -= 2.8
+    pipe.x -= 2.8 * factor
     if (!pipe.scored && pipe.x + pipe.width < bird.x) {
       pipe.scored = true
       score.value += 1
@@ -172,7 +179,7 @@ function drawBackground(canvas) {
 
   ctx.fillStyle = '#bbf7d0'
   for (let i = 0; i < 5; i++) {
-    const x = ((frame * 0.6 + i * 190) % (canvas.width + 180)) - 180
+    const x = ((bgOffset + i * 190) % (canvas.width + 180)) - 180
     ctx.beginPath()
     ctx.arc(x, 84 + (i % 2) * 22, 46, 0, Math.PI * 2)
     ctx.arc(x + 34, 84 + (i % 2) * 22, 38, 0, Math.PI * 2)
@@ -223,10 +230,18 @@ function drawBird() {
   ctx.restore()
 }
 
-function render() {
+function render(time) {
   const canvas = canvasRef.value
   if (!canvas || !ctx) return
-  if (status.value === 'running') updateGame(canvas)
+  if (status.value === 'running') {
+    const delta = lastTs ? Math.min(time - lastTs, 50) : 16.67
+    lastTs = time
+    const factor = delta / 16.67
+    bgOffset += 0.6 * factor
+    updateGame(canvas, factor)
+  } else {
+    lastTs = 0
+  }
   drawBackground(canvas)
   pipes.forEach((p) => drawPipe(p, canvas))
   drawBird()
@@ -234,9 +249,11 @@ function render() {
 
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = 880
-  canvas.height = 520
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = 880 * dpr
+  canvas.height = 520 * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   reset()
   registerTargetEvent(window, 'keydown', (e) => {
     if (e.code === 'Space') {

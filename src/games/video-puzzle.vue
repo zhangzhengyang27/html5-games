@@ -86,7 +86,7 @@ import GameShell from '@/components/games/GameShell.vue'
 import { useCanvasStage } from '@/composables/useCanvas'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const BEST_KEY = 'h5g:video-puzzle-best'
 const rows = 3
@@ -244,13 +244,14 @@ function renderPieces() {
     const piece = pieces.value[index]
     if (!tile || !piece) return
     const tc = tile.getContext('2d')
+    const dpr = size.dpr || 1
     tc.clearRect(0, 0, pieceWidth.value, pieceHeight.value)
     tc.drawImage(
       sourceCanvas,
-      -piece.col * pieceWidth.value,
-      -piece.row * pieceHeight.value,
-      size.width,
-      size.height
+      -piece.col * pieceWidth.value * dpr,
+      -piece.row * pieceHeight.value * dpr,
+      size.width * dpr,
+      size.height * dpr
     )
   })
 }
@@ -331,7 +332,6 @@ onBeforeUnmount(() => {
   videoRef.value?.pause()
   stopTimer()
 })
-void muted
 </script>
 
 <style scoped>

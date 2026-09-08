@@ -91,7 +91,7 @@ import { ref, onBeforeUnmount } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const BEST_KEY = 'h5g:connect-pipe-game-best'
 const rows = 4
@@ -171,6 +171,7 @@ const statusKind = ref('idle')
 const justWon = ref(false)
 
 let timer = 0
+let winTimer = 0
 
 function readBest() {
   try {
@@ -248,6 +249,8 @@ function stopTimer() {
 }
 function restartRun() {
   unlock()
+  window.clearTimeout(winTimer)
+  winTimer = 0
   level.value = 1
   moves.value = 0
   seconds.value = 0
@@ -273,7 +276,9 @@ function rotateCell(cell) {
       bestMoves.value = moves.value
       writeBest(moves.value)
     }
-    window.setTimeout(() => {
+    window.clearTimeout(winTimer)
+    winTimer = window.setTimeout(() => {
+      winTimer = 0
       justWon.value = false
       level.value += 1
       moves.value = 0
@@ -317,8 +322,11 @@ function runWater() {
 }
 
 newBoard()
-void muted
-onBeforeUnmount(stopTimer)
+onBeforeUnmount(() => {
+  stopTimer()
+  window.clearTimeout(winTimer)
+  winTimer = 0
+})
 </script>
 
 <style scoped>

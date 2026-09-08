@@ -91,6 +91,7 @@ let platforms = []
 let coins = []
 let worldEndX = 0
 let legPhase = 0
+let distanceAcc = 0
 
 function readBest() {
   try {
@@ -143,6 +144,7 @@ function resetPlayer() {
 function fullReset() {
   score.value = 0
   distance.value = 0
+  distanceAcc = 0
   lives.value = 3
   newRecord.value = false
   platforms = []
@@ -181,23 +183,23 @@ function endGame() {
   play('gameover')
 }
 
-function updateWorld() {
-  platforms.forEach((p) => (p.x -= speed))
-  coins.forEach((c) => (c.x -= speed))
+function updateWorld(factor) {
+  platforms.forEach((p) => (p.x -= speed * factor))
+  coins.forEach((c) => (c.x -= speed * factor))
   platforms = platforms.filter((p) => p.x + p.width > -120)
   coins = coins.filter((c) => c.x + c.r > -40 && !c.collected)
   while (worldEndX < distance.value * 12 + 1400) appendSegment()
 }
 
-function updatePlayer() {
-  player.vy += gravity
-  player.y += player.vy
+function updatePlayer(factor) {
+  player.vy += gravity * factor
+  player.y += player.vy * factor
   player.onGround = false
   const bottom = player.y + player.h
   const cx = player.x + player.w / 2
   platforms.forEach((p) => {
     const withinX = cx >= p.x - 6 && cx <= p.x + p.width + 6
-    const landing = bottom >= p.y && bottom - player.vy <= p.y + 2
+    const landing = bottom >= p.y && bottom - player.vy * factor <= p.y + 2
     if (withinX && landing && player.vy >= 0) {
       player.y = p.y - player.h
       player.vy = 0
@@ -308,9 +310,11 @@ function render(time) {
     const delta = time - lastTime
     lastTime = time
     if (delta < 100) {
-      distance.value += Math.floor(speed * 0.2)
-      updateWorld()
-      updatePlayer()
+      const factor = delta / 16.67
+      distanceAcc += speed * 0.2 * factor
+      distance.value = Math.floor(distanceAcc)
+      updateWorld(factor)
+      updatePlayer(factor)
     }
   } else {
     lastTime = 0
@@ -323,9 +327,11 @@ function render(time) {
 
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = 880
-  canvas.height = 520
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = 880 * dpr
+  canvas.height = 520 * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   fullReset()
   registerTargetEvent(window, 'keydown', (e) => {
     if (e.code === 'Space') {

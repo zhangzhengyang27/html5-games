@@ -128,12 +128,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const COLS = 10
 const ROWS = 20
@@ -599,22 +599,31 @@ function startHold(action) {
 
 function endHold() {
   window.clearInterval(holdTimer)
+  holdTimer = 0
 }
+
 onMounted(() => {
   const boardCanvas = boardCanvasRef.value
   const previewCanvas = previewCanvasRef.value
-  boardCanvas.width = COLS * BLOCK_SIZE
-  boardCanvas.height = ROWS * BLOCK_SIZE
-  previewCanvas.width = 120
-  previewCanvas.height = 120
+  const dpr = window.devicePixelRatio || 1
+  boardCanvas.width = COLS * BLOCK_SIZE * dpr
+  boardCanvas.height = ROWS * BLOCK_SIZE * dpr
+  previewCanvas.width = 120 * dpr
+  previewCanvas.height = 120 * dpr
   boardCtx = boardCanvas.getContext('2d')
   previewCtx = previewCanvas.getContext('2d')
+  boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
   resetGameState()
   drawBoard()
   drawPreview()
   registerTargetEvent(window, 'keydown', handleKeydown)
 })
-void muted
+
+onBeforeUnmount(() => {
+  window.clearInterval(holdTimer)
+  holdTimer = 0
+})
 </script>
 
 <style scoped>

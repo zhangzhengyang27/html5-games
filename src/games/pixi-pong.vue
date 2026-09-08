@@ -35,6 +35,7 @@ let destroyed = false
 let netOffset = 0
 let scoreFlash = 0
 let powerTimer = 0
+let lastTs = 0
 
 let player = { x: 24, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
 let ai = { x: W - 24 - PADDLE_W, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
@@ -82,18 +83,17 @@ function serve(towardLeft) {
 
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'idle') {
-    playerScore.value = 0
-    aiScore.value = 0
-    won.value = false
-    player = { x: 24, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
-    ai = { x: W - 24 - PADDLE_W, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
-    balls = []
-    powerups = []
-    scoreFlash = 0
-    powerTimer = rand(240, 420)
-    serve(Math.random() < 0.5)
-  }
+  playerScore.value = 0
+  aiScore.value = 0
+  won.value = false
+  player = { x: 24, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
+  ai = { x: W - 24 - PADDLE_W, y: H / 2 - PADDLE_H / 2, enlarge: 0 }
+  balls = []
+  powerups = []
+  scoreFlash = 0
+  powerTimer = rand(240, 420)
+  lastTs = 0
+  serve(Math.random() < 0.5)
   status.value = 'running'
   play('start')
   loop()
@@ -135,9 +135,11 @@ function finish(playerWon) {
   play(playerWon ? 'win' : 'gameover')
 }
 
-function loop() {
+function loop(ts) {
   if (status.value !== 'running') return
-  update()
+  const dt = lastTs ? Math.min(ts - lastTs, 50) / 16.67 : 1
+  lastTs = ts
+  update(dt)
   draw()
   raf = requestAnimationFrame(loop)
 }
@@ -166,31 +168,31 @@ function spawnMultiball() {
   }
 }
 
-function update() {
+function update(dt) {
   const ph1 = ph(player)
   const ph2 = ph(ai)
 
-  if (keys.p1up) player.y -= 7
-  if (keys.p1down) player.y += 7
+  if (keys.p1up) player.y -= 7 * dt
+  if (keys.p1down) player.y += 7 * dt
   if (mode.value === 'pvp') {
-    if (keys.p2up) ai.y -= 7
-    if (keys.p2down) ai.y += 7
+    if (keys.p2up) ai.y -= 7 * dt
+    if (keys.p2down) ai.y += 7 * dt
   } else {
     const tgt = aiTargetBall()
     const t = tgt ? tgt.y - ph2 / 2 : H / 2 - ph2 / 2
     const d = t - ai.y
-    const sp = AI_SPEEDS[difficulty.value]
+    const sp = AI_SPEEDS[difficulty.value] * dt
     ai.y += clamp(d, -sp, sp)
   }
   player.y = clamp(player.y, 0, H - ph1)
   ai.y = clamp(ai.y, 0, H - ph2)
-  if (player.enlarge > 0) player.enlarge--
-  if (ai.enlarge > 0) ai.enlarge--
+  if (player.enlarge > 0) player.enlarge -= dt
+  if (ai.enlarge > 0) ai.enlarge -= dt
 
   for (let i = balls.length - 1; i >= 0; i--) {
     const b = balls[i]
-    b.x += b.vx
-    b.y += b.vy
+    b.x += b.vx * dt
+    b.y += b.vy * dt
     if (b.y - b.r < 0) {
       b.y = b.r
       b.vy = Math.abs(b.vy)
@@ -245,7 +247,7 @@ function update() {
   }
 
   // 道具
-  powerTimer--
+  powerTimer -= dt
   if (powerTimer <= 0 && powerups.length < 2) {
     powerups.push({
       x: W / 2 + rand(-60, 60),
@@ -257,7 +259,7 @@ function update() {
   }
   for (let i = powerups.length - 1; i >= 0; i--) {
     const p = powerups[i]
-    p.y += p.vy
+    p.y += p.vy * dt
     if (p.y > H + 12) {
       powerups.splice(i, 1)
       continue
@@ -274,8 +276,8 @@ function update() {
     if (taken) continue
   }
 
-  if (scoreFlash > 0) scoreFlash--
-  netOffset = (netOffset + 0.4) % 22
+  if (scoreFlash > 0) scoreFlash -= dt
+  netOffset = (netOffset + 0.4 * dt) % 22
 }
 
 function draw() {
@@ -347,20 +349,13 @@ function onKey(down, e) {
     if (mode.value === 'ai') keys.p1down = down
     else keys.p2down = down
   }
-  if (!down) return
   if (mode.value === 'pvp') {
-    if (e.key === 'w' || e.key === 'W') keys.p1up = true
-    if (e.key === 's' || e.key === 'S') keys.p1down = true
+    if (e.key === 'w' || e.key === 'W') keys.p1up = down
+    if (e.key === 's' || e.key === 'S') keys.p1down = down
   }
+  if (!down) return
   if (e.key === 'm' || e.key === 'M') toggleMode()
   if (e.key === 'd' || e.key === 'D') cycleDifficulty()
-  if (e.key === ' ') {
-    e.preventDefault()
-    if (status.value === 'idle' || status.value === 'over') start()
-    else togglePause()
-  }
-}
-function onGlobalKey(e) {
   if (e.key === ' ') {
     e.preventDefault()
     if (status.value === 'idle' || status.value === 'over') start()
@@ -394,7 +389,6 @@ onMounted(async () => {
 
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
-  window.addEventListener('keydown', onGlobalKey)
 })
 
 onBeforeUnmount(() => {
@@ -402,7 +396,6 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   window.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('keyup', onKeyUp)
-  window.removeEventListener('keydown', onGlobalKey)
   if (app) {
     app.destroy(true)
     app = null

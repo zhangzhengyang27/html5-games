@@ -74,7 +74,7 @@
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
@@ -237,13 +237,14 @@ function usePowerup(type) {
   play('coin')
 }
 
-function updatePlayer(canvas, delta, now) {
-  if (keys.ArrowLeft) player.x -= player.speed
-  if (keys.ArrowRight) player.x += player.speed
-  if (keys.ArrowUp) player.y -= player.speed
-  if (keys.ArrowDown) player.y += player.speed
-  if (keys.KeyZ) player.angle -= 0.05
-  if (keys.KeyC) player.angle += 0.05
+function updatePlayer(canvas, delta) {
+  const factor = delta / 16.67
+  if (keys.ArrowLeft) player.x -= player.speed * factor
+  if (keys.ArrowRight) player.x += player.speed * factor
+  if (keys.ArrowUp) player.y -= player.speed * factor
+  if (keys.ArrowDown) player.y += player.speed * factor
+  if (keys.KeyZ) player.angle -= 0.05 * factor
+  if (keys.KeyC) player.angle += 0.05 * factor
   player.x = Math.max(28, Math.min(canvas.width - 28, player.x))
   player.y = Math.max(36, Math.min(canvas.height - 36, player.y))
   bulletTimer += delta
@@ -251,33 +252,33 @@ function updatePlayer(canvas, delta, now) {
     bulletTimer = 0
     shoot()
   }
-  void now
 }
 function updateEntities(canvas, delta) {
+  const factor = delta / 16.67
   spawnTimer += delta
   if (spawnTimer >= 560) {
     spawnTimer = 0
     spawnEnemy(canvas)
   }
   bullets.forEach((b) => {
-    b.x += b.vx
-    b.y += b.vy
+    b.x += b.vx * factor
+    b.y += b.vy * factor
   })
   bullets = bullets.filter(
     (b) => b.x > -30 && b.x < canvas.width + 30 && b.y > -30 && b.y < canvas.height + 30
   )
   enemies.forEach((e) => {
-    e.wave += 0.04
-    e.x += Math.sin(e.wave) * 1.6
-    e.y += e.speed
+    e.wave += 0.04 * factor
+    e.x += Math.sin(e.wave) * 1.6 * factor
+    e.y += e.speed * factor
   })
   enemies = enemies.filter((e) => e.y < canvas.height + 60)
-  powerups.forEach((p) => (p.y += p.vy))
+  powerups.forEach((p) => (p.y += p.vy * factor))
   powerups = powerups.filter((p) => p.y < canvas.height + 30)
   explosions.forEach((p) => {
-    p.x += p.vx
-    p.y += p.vy
-    p.life -= 1
+    p.x += p.vx * factor
+    p.y += p.vy * factor
+    p.life -= factor
   })
   explosions = explosions.filter((p) => p.life > 0)
 }
@@ -336,14 +337,15 @@ function drawShip(ship, color, isPlayer = false) {
   }
   ctx.restore()
 }
-function drawScene(canvas) {
+function drawScene(canvas, factor) {
+  const f = factor || 1
   const bg = ctx.createLinearGradient(0, 0, 0, canvas.height)
   bg.addColorStop(0, '#020617')
   bg.addColorStop(1, '#0f172a')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   stars.forEach((s) => {
-    s.y += s.speed
+    s.y += s.speed * f
     if (s.y > canvas.height) {
       s.y = -s.size
       s.x = Math.random() * canvas.width
@@ -383,17 +385,19 @@ function drawScene(canvas) {
 function render(time) {
   const canvas = canvasRef.value
   if (!canvas || !ctx) return
+  let factor = 1
   if (status.value === 'running') {
     if (!lastTime) lastTime = time
     const delta = Math.min(time - lastTime, 100)
     lastTime = time
-    updatePlayer(canvas, delta, time)
+    factor = delta / 16.67
+    updatePlayer(canvas, delta)
     updateEntities(canvas, delta)
     handleCollisions(time)
   } else {
     lastTime = 0
   }
-  drawScene(canvas)
+  drawScene(canvas, factor)
 }
 
 const onKeyDown = (e) => {
@@ -418,10 +422,10 @@ function movePlayerTo(e) {
   const canvas = canvasRef.value
   if (!canvas || status.value !== 'running') return
   const rect = canvas.getBoundingClientRect()
-  const x = ((e.clientX - rect.left) / rect.width) * canvas.width
-  const y = ((e.clientY - rect.top) / rect.height) * canvas.height
-  player.x = Math.max(28, Math.min(canvas.width - 28, x))
-  player.y = Math.max(36, Math.min(canvas.height - 36, y - 48))
+  const x = ((e.clientX - rect.left) / rect.width) * 880
+  const y = ((e.clientY - rect.top) / rect.height) * 520
+  player.x = Math.max(28, Math.min(880 - 28, x))
+  player.y = Math.max(36, Math.min(520 - 36, y - 48))
 }
 
 function onPointerDown(e) {
@@ -441,15 +445,16 @@ function onPointerUp() {
 
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = 880
-  canvas.height = 560
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = 880 * dpr
+  canvas.height = 560 * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   resetGame()
   registerTargetEvent(window, 'keydown', onKeyDown)
   registerTargetEvent(window, 'keyup', onKeyUp)
   startLoop(render)
 })
-onBeforeUnmount(() => {})
 
 watch(muted, (m) => {
   if (!m) unlock()

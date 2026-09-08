@@ -3,7 +3,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------
- * 设计令牌 — 从主项目 html5-examples 移植（dark-first）
+ * 设计令牌 — Linear 主题移植（dark-native，dark-first）
+ * 近黑画布 #08090a，层级靠亮度阶差表达；品牌靛紫仅用于交互强调。
  * P0 阶段仅保留暗色（:root 即暗色基准），浅色主题列后续增强。
  * 本项目解除主项目 PC-only 限制：不设 min-width，支持响应式布局。
  * ------------------------------------------------------------------ */
@@ -42,7 +43,7 @@
   --color-shadow: rgb(var(--color-shadow-rgb));
 
   --font-heading:
-    'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body:
     'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono:
@@ -58,58 +59,62 @@
   --color-m3-outline: rgb(var(--m3-outline-rgb));
   --color-m3-outline-variant: rgb(var(--m3-outline-variant-rgb));
 
-  --radius-sm: 0.25rem;
-  --radius: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* Linear 圆角阶梯：2/4/6/8/12px + pill（徽标/小容器/按钮/卡片/面板） */
+  --radius-sm: 0.125rem;
+  --radius: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
   --radius-full: 999px;
 }
 
 @layer base {
   :root {
-    --color-primary-rgb: 192 193 255;
-    --color-primary-container-rgb: 128 131 255;
-    --color-secondary-rgb: 208 188 255;
-    --color-secondary-container-rgb: 87 27 193;
-    --color-tertiary-rgb: 255 183 131;
-    --color-tertiary-container-rgb: 217 119 33;
-    --color-surface-rgb: 19 19 24;
-    --color-surface-dim-rgb: 14 14 19;
-    --color-surface-bright-rgb: 27 27 32;
-    --color-surface-bright-2-rgb: 31 31 37;
-    --color-surface-variant-rgb: 42 41 47;
-    --color-surface-variant-high-rgb: 53 52 58;
-    --color-background-rgb: 10 10 15;
+    /* ── Linear 主题（dark-native）──
+     * 画布 #08090a / 面板 #0f1011 / 抬高面 #191a1b / 悬停面 #28282c
+     * 品牌靛紫 #5e6ad2–#7170ff–#828fff，其余近乎消色，层级靠亮度阶差表达 */
+    --color-primary-rgb: 113 112 255;
+    --color-primary-container-rgb: 94 106 210;
+    --color-secondary-rgb: 166 168 255;
+    --color-secondary-container-rgb: 61 69 136;
+    --color-tertiary-rgb: 122 127 173;
+    --color-tertiary-container-rgb: 46 49 81;
+    --color-surface-rgb: 15 16 17;
+    --color-surface-dim-rgb: 11 12 13;
+    --color-surface-bright-rgb: 25 26 27;
+    --color-surface-bright-2-rgb: 40 40 44;
+    --color-surface-variant-rgb: 28 29 30;
+    --color-surface-variant-high-rgb: 40 40 44;
+    --color-background-rgb: 8 9 10;
     --color-surface-glass-rgb: 255 255 255;
-    --color-surface-glass-alpha: 0.03;
+    --color-surface-glass-alpha: 0.02;
     --color-border-glass-rgb: 255 255 255;
-    --color-border-glass-alpha: 0.1;
-    --color-text-rgb: 224 224 230;
-    --color-text-secondary-rgb: 180 180 190;
-    --color-success-rgb: 34 197 94;
-    --color-error-rgb: 239 68 68;
-    --color-warning-rgb: 245 158 11;
+    --color-border-glass-alpha: 0.08;
+    --color-text-rgb: 247 248 248;
+    --color-text-secondary-rgb: 208 214 224;
+    --color-success-rgb: 39 166 68;
+    --color-error-rgb: 229 72 77;
+    --color-warning-rgb: 245 165 36;
     --color-accent-pink-rgb: 244 114 182;
     --color-accent-rose-rgb: 219 39 119;
     --color-accent-sky-rgb: 56 189 248;
-    --color-accent-cyan-rgb: 2 132 199;
+    --color-accent-cyan-rgb: 34 211 238;
     --color-accent-amber-rgb: 251 191 36;
-    --color-accent-orange-rgb: 245 158 11;
-    --color-accent-blue-rgb: 37 99 235;
-    --color-accent-green-rgb: 22 163 74;
-    --color-accent-purple-rgb: 147 51 234;
-    --color-accent-indigo-rgb: 79 70 229;
+    --color-accent-orange-rgb: 251 146 60;
+    --color-accent-blue-rgb: 59 130 246;
+    --color-accent-green-rgb: 16 185 129;
+    --color-accent-purple-rgb: 168 85 247;
+    --color-accent-indigo-rgb: 113 112 255;
     --color-shadow-rgb: 0 0 0;
 
-    /* Material 3 token — RGB 字面量（暗色基准） */
-    --m3-surface-container-lowest-rgb: 17 17 22;
-    --m3-surface-container-low-rgb: 23 23 28;
-    --m3-surface-container-rgb: 27 27 32;
-    --m3-surface-container-high-rgb: 36 36 43;
-    --m3-surface-container-highest-rgb: 46 46 53;
-    --m3-outline-rgb: 110 110 122;
-    --m3-outline-variant-rgb: 56 56 64;
+    /* Material 3 token — 亮度阶差（Linear 风格） */
+    --m3-surface-container-lowest-rgb: 12 13 14;
+    --m3-surface-container-low-rgb: 17 18 19;
+    --m3-surface-container-rgb: 21 22 23;
+    --m3-surface-container-high-rgb: 28 29 30;
+    --m3-surface-container-highest-rgb: 38 39 40;
+    --m3-outline-rgb: 138 143 152;
+    --m3-outline-variant-rgb: 62 62 68;
 
     /* 间距令牌（4px 增量） */
     --space-1: 0.25rem; /* 4px */
@@ -128,13 +133,13 @@
     --header-height: 4rem; /* AppHeader 固定高度 64px */
     --page-padding-x: 2.5rem; /* 桌面端页面左右 padding 40px */
 
-    /* 阴影层级令牌 */
-    --shadow-xs: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.05);
-    --shadow-sm: 0 2px 8px rgb(var(--color-shadow-rgb) / 0.08);
-    --shadow-md: 0 4px 16px rgb(var(--color-shadow-rgb) / 0.1);
-    --shadow-lg: 0 8px 28px rgb(var(--color-shadow-rgb) / 0.14);
-    --shadow-xl: 0 16px 48px rgb(var(--color-shadow-rgb) / 0.2);
-    --shadow-2xl: 0 24px 64px rgb(var(--color-shadow-rgb) / 0.28);
+    /* 阴影层级令牌 — Linear 暗面靠亮度阶差，阴影保持克制 */
+    --shadow-xs: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.06);
+    --shadow-sm: 0 2px 4px rgb(var(--color-shadow-rgb) / 0.12);
+    --shadow-md: 0 4px 12px rgb(var(--color-shadow-rgb) / 0.18);
+    --shadow-lg: 0 8px 24px rgb(var(--color-shadow-rgb) / 0.22);
+    --shadow-xl: 0 16px 40px rgb(var(--color-shadow-rgb) / 0.28);
+    --shadow-2xl: 0 24px 64px rgb(var(--color-shadow-rgb) / 0.34);
 
     /* 动效时长令牌 */
     --duration-fast: 150ms;
@@ -176,6 +181,8 @@
     background-color: rgb(var(--color-background-rgb));
     color: rgb(var(--color-text-rgb));
     font-family: var(--font-body);
+    /* Linear 的 Inter 身份特征：单层 a（cv01）+ 几何字形（ss03），可继承 */
+    font-feature-settings: 'cv01' 1, 'ss03' 1;
     transition:
       background-color 0.3s ease,
       color 0.3s ease;

@@ -3,20 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="theme-color" content="#08090a" />
     <title>H5 游戏厅</title>
     <meta
       name="description"
       content="H5 游戏厅 — 19 款可直接游玩的 HTML5 小游戏合集，涵盖益智、棋牌、动作与休闲，支持桌面与移动触屏。"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- 设计字体：Space Grotesk（标题）/ Inter（正文）/ JetBrains Mono（代码） -->
+    <!-- 设计字体：Inter（正文 + 标题，Linear 全系用字）/ JetBrains Mono（代码标签）
+         懒加载：字体源不可达时不阻塞首屏渲染，页面先以系统字体显示 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="antialiased">
     <div id="app"></div>

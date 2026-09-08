@@ -113,7 +113,7 @@ import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const sizes = [3, 4, 5, 6]
 const BEST_KEY = 'h5g:special-2048-game-best'
@@ -166,22 +166,6 @@ function tilesToGrid() {
   tiles.value.forEach((t) => (grid[t.row][t.col] = t.value))
   return grid
 }
-function gridToTiles(grid, previousMap = new Map()) {
-  const nextTiles = []
-  for (let row = 0; row < dimension.value; row++) {
-    for (let col = 0; col < dimension.value; col++) {
-      const value = grid[row][col]
-      if (!value) continue
-      const key = `${row}-${col}`
-      const previous = previousMap.get(key)
-      nextTiles.push({ id: previous?.id ?? nextTileId++, row, col, value, isNew: !previous })
-    }
-  }
-  tiles.value = nextTiles
-  window.setTimeout(() => {
-    tiles.value = tiles.value.map((t) => ({ ...t, isNew: false }))
-  }, 160)
-}
 function randomEmptyPosition(grid) {
   const candidates = []
   for (let row = 0; row < dimension.value; row++) {
@@ -193,9 +177,9 @@ function randomEmptyPosition(grid) {
 }
 function spawnRandomTile(grid, value = Math.random() > 0.84 ? 4 : 2) {
   const position = randomEmptyPosition(grid)
-  if (!position) return false
+  if (!position) return null
   grid[position.row][position.col] = value
-  return true
+  return position
 }
 function startGame() {
   unlock()
@@ -205,9 +189,16 @@ function startGame() {
   newRecord.value = false
   reached2048 = false
   nextTileId = 1
-  spawnRandomTile(grid)
-  spawnRandomTile(grid)
-  gridToTiles(grid)
+  const startTiles = []
+  const first = spawnRandomTile(grid)
+  const second = spawnRandomTile(grid)
+  if (first) {
+    startTiles.push({ id: nextTileId++, row: first.row, col: first.col, value: grid[first.row][first.col], isNew: true })
+  }
+  if (second) {
+    startTiles.push({ id: nextTileId++, row: second.row, col: second.col, value: grid[second.row][second.col], isNew: true })
+  }
+  tiles.value = startTiles
   status.value = 'playing'
   play('start')
 }
@@ -218,25 +209,60 @@ function changeDimension(size) {
   dimension.value = size
   startGame()
 }
-function compressLine(line) {
-  const filtered = line.filter(Boolean)
-  const merged = []
+function applyMoveTiles(direction) {
+  const n = dimension.value
+  const nextGrid = emptyGrid()
+  const nextTiles = []
   let gained = 0
-  let mergedOnce = false
-  for (let index = 0; index < filtered.length; index++) {
-    const current = filtered[index]
-    if (filtered[index + 1] === current) {
-      const nextValue = current * 2
-      merged.push(nextValue)
-      gained += nextValue
-      mergedOnce = true
-      index++
-    } else {
-      merged.push(current)
+  let merged = false
+  for (let i = 0; i < n; i++) {
+    let list
+    if (direction === 'left') list = tiles.value.filter((t) => t.row === i).sort((a, b) => a.col - b.col)
+    else if (direction === 'right') list = tiles.value.filter((t) => t.row === i).sort((a, b) => b.col - a.col)
+    else if (direction === 'up') list = tiles.value.filter((t) => t.col === i).sort((a, b) => a.row - b.row)
+    else list = tiles.value.filter((t) => t.col === i).sort((a, b) => b.row - a.row)
+
+    const line = []
+    const ids = []
+    for (let j = 0; j < list.length; j++) {
+      const current = list[j]
+      const next = list[j + 1]
+      if (next && next.value === current.value) {
+        line.push(current.value * 2)
+        ids.push(current.id)
+        gained += current.value * 2
+        merged = true
+        j++
+      } else {
+        line.push(current.value)
+        ids.push(current.id)
+      }
+    }
+    while (line.length < n) line.push(0)
+
+    for (let k = 0; k < n; k++) {
+      const v = line[k]
+      if (!v) continue
+      let row
+      let col
+      if (direction === 'left') {
+        row = i
+        col = k
+      } else if (direction === 'right') {
+        row = i
+        col = n - 1 - k
+      } else if (direction === 'up') {
+        row = k
+        col = i
+      } else {
+        row = n - 1 - k
+        col = i
+      }
+      nextGrid[row][col] = v
+      nextTiles.push({ id: ids[k], row, col, value: v, isNew: false })
     }
   }
-  while (merged.length < dimension.value) merged.push(0)
-  return { line: merged, gained, mergedOnce }
+  return { nextGrid, nextTiles, gained, merged }
 }
 function gridsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b)
@@ -252,33 +278,6 @@ function canMove() {
   }
   return false
 }
-function applyMove(grid, direction) {
-  const nextGrid = emptyGrid()
-  let gained = 0
-  let merged = false
-  if (direction === 'left' || direction === 'right') {
-    for (let row = 0; row < dimension.value; row++) {
-      const source = [...grid[row]]
-      const working = direction === 'right' ? source.reverse() : source
-      const result = compressLine(working)
-      nextGrid[row] = direction === 'right' ? result.line.reverse() : result.line
-      gained += result.gained
-      merged = merged || result.mergedOnce
-    }
-  } else {
-    for (let col = 0; col < dimension.value; col++) {
-      const source = []
-      for (let row = 0; row < dimension.value; row++) source.push(grid[row][col])
-      const working = direction === 'down' ? source.reverse() : source
-      const result = compressLine(working)
-      const normalized = direction === 'down' ? result.line.reverse() : result.line
-      for (let row = 0; row < dimension.value; row++) nextGrid[row][col] = normalized[row]
-      gained += result.gained
-      merged = merged || result.mergedOnce
-    }
-  }
-  return { nextGrid, gained, merged }
-}
 function triggerShake() {
   boardShaking.value = false
   window.setTimeout(() => {
@@ -289,18 +288,25 @@ function triggerShake() {
 function move(direction) {
   if (status.value === 'idle' || status.value === 'over' || status.value === 'won') return
   const previousGrid = tilesToGrid()
-  const { nextGrid, gained, merged } = applyMove(previousGrid, direction)
+  const { nextGrid, nextTiles, gained, merged } = applyMoveTiles(direction)
   if (gridsEqual(previousGrid, nextGrid)) {
     triggerShake()
     return
   }
-  const previousMap = new Map(
-    tiles.value.map((t) => [`${t.row}-${t.col}`, { id: t.id, value: t.value }])
-  )
-  spawnRandomTile(nextGrid)
+  const spawned = spawnRandomTile(nextGrid)
   score.value += gained
   moveCount.value += 1
-  gridToTiles(nextGrid, previousMap)
+  const resultTiles = nextTiles.map((t) => ({ ...t }))
+  if (spawned) {
+    resultTiles.push({
+      id: nextTileId++,
+      row: spawned.row,
+      col: spawned.col,
+      value: nextGrid[spawned.row][spawned.col],
+      isNew: true,
+    })
+  }
+  tiles.value = resultTiles
   play(merged ? 'pop' : 'move')
   if (score.value > bestScore.value) {
     bestScore.value = score.value
@@ -366,7 +372,6 @@ function onSwipeEnd(e) {
 onMounted(() => {
   registerTargetEvent(window, 'keydown', handleKeydown)
 })
-void muted
 </script>
 
 <style scoped>

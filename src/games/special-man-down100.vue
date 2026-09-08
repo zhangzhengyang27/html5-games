@@ -180,19 +180,19 @@ function loseLife() {
   player = buildPlayer()
   resetPlatforms()
 }
-function update() {
+function update(factor) {
   const now = performance.now()
   const scrollSpeed = Math.min(3.8, 1.35 + level.value * 0.03)
   player.vx = 0
   if (keys.left) player.vx = -moveSpeed
   if (keys.right) player.vx = moveSpeed
-  player.x += player.vx
+  player.x += player.vx * factor
   player.x = Math.max(8, Math.min(width - player.w - 8, player.x))
-  player.vy += gravity
-  player.y += player.vy
+  player.vy += gravity * factor
+  player.y += player.vy * factor
   let onPlatform = false
   platforms.forEach((platform) => {
-    platform.y -= scrollSpeed
+    platform.y -= scrollSpeed * factor
     if (platform.y + platform.h < -20) {
       platform.x = random(26, width - 106)
       platform.y = height + random(20, 70)
@@ -203,7 +203,7 @@ function update() {
     }
     const feetX = player.x + player.w / 2
     const nextFeetY = player.y + player.h
-    const prevFeetY = nextFeetY - player.vy
+    const prevFeetY = nextFeetY - player.vy * factor
     const overlapX = feetX >= platform.x && feetX <= platform.x + platform.w
     const landing = prevFeetY <= platform.y && nextFeetY >= platform.y - 1
     if (overlapX && landing && player.vy >= 0) {
@@ -275,7 +275,7 @@ function frame(time) {
   if (!lastTime) lastTime = time
   const delta = time - lastTime
   lastTime = time
-  if (status.value === 'running' && delta < 80) update()
+  if (status.value === 'running' && delta < 80) update(delta / 16.67)
   drawScene()
 }
 const onKeyDown = (e) => {
@@ -298,9 +298,11 @@ function pressKey(k, down) {
 }
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = width
-  canvas.height = height
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = width * dpr
+  canvas.height = height * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   resetGame()
   registerTargetEvent(window, 'keydown', onKeyDown)
   registerTargetEvent(window, 'keyup', onKeyUp)

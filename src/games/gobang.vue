@@ -85,7 +85,7 @@ import GameShell from '@/components/games/GameShell.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
 
-const { muted, play, unlock } = useGameAudio()
+const { play, unlock } = useGameAudio()
 
 const N = 15
 const SCORE_KEY = 'h5g:gobang-score'
@@ -500,7 +500,6 @@ watch(
 registerTargetEvent(window, 'resize', () => draw())
 onBeforeUnmount(() => window.clearTimeout(aiTimer))
 
-void muted
 </script>
 
 <style scoped>

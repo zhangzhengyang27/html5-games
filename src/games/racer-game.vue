@@ -101,7 +101,7 @@
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount, ref, computed, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
@@ -115,11 +115,13 @@ const distance = ref(0)
 const best = ref(readBest())
 const timeLeft = ref(60)
 const newRecord = ref(false)
-const speedKmh = computed(() => game.state.speed * 3.6)
+const speedKmh = ref(0)
 
 let ctx = null
 let bgCanvas = null
 let bgCtx = null
+let patternCanvas = null
+let patternCtx = null
 let lastFrame = 0
 let lastTs = 0
 let nextMilestone = 1000
@@ -444,11 +446,13 @@ function render() {
   game.state.bgpos += game.state.currentCurve * 0.02 * (game.state.speed * 0.2)
   game.state.bgpos %= WIDTH
   ctx.clearRect(0, 0, WIDTH, HEIGHT)
-  ctx.putImageData(bgCtx.getImageData(0, 0, WIDTH, HEIGHT), game.state.bgpos, 5)
-  ctx.putImageData(
-    bgCtx.getImageData(0, 0, WIDTH, HEIGHT),
+  ctx.drawImage(bgCanvas, game.state.bgpos, 5, WIDTH, HEIGHT)
+  ctx.drawImage(
+    bgCanvas,
     game.state.bgpos > 0 ? game.state.bgpos - WIDTH : game.state.bgpos + WIDTH,
-    5
+    5,
+    WIDTH,
+    HEIGHT
   )
   game.state.offset += game.state.speed * 0.05
   if (game.state.offset > game.settings.ground.min) {
@@ -457,10 +461,7 @@ function render() {
   }
   drawGround(ctx, game.state.offset, game.colors.ground, game.colors.groundDark, WIDTH)
   drawRoad(game.settings.road.min + 6, game.settings.road.max + 36, 10, game.colors.roadLine)
-  const patternCanvas = document.createElement('canvas')
-  patternCanvas.width = WIDTH
-  patternCanvas.height = HEIGHT
-  const patternCtx = patternCanvas.getContext('2d')
+  patternCtx.clearRect(0, 0, WIDTH, HEIGHT)
   drawGround(patternCtx, game.state.offset, game.colors.roadLine, game.colors.road, WIDTH)
   drawRoad(game.settings.road.min, game.settings.road.max, 10, game.colors.road)
   drawRoad(3, 24, 0, ctx.createPattern(patternCanvas, 'repeat'))
@@ -474,6 +475,7 @@ function start() {
   newRecord.value = false
   nextMilestone = 1000
   game.state.speed = 0
+  speedKmh.value = 0
   game.state.xpos = 0
   game.state.turn = 0
   game.state.keypress.up = false
@@ -498,6 +500,7 @@ function loop(ts) {
       const dt = Math.min((ts - lastTs) / 1000, 0.1)
       lastTs = ts
       calcMovement()
+      speedKmh.value = game.state.speed * 3.6
       distance.value += game.state.speed * dt * 4
       timeLeft.value -= dt
       if (distance.value >= nextMilestone) {
@@ -532,20 +535,26 @@ function pressKey(k, down) {
 
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = WIDTH
-  canvas.height = HEIGHT
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = WIDTH * dpr
+  canvas.height = HEIGHT * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   bgCanvas = document.createElement('canvas')
-  bgCanvas.width = WIDTH
-  bgCanvas.height = HEIGHT
+  bgCanvas.width = WIDTH * dpr
+  bgCanvas.height = HEIGHT * dpr
   bgCtx = bgCanvas.getContext('2d')
+  bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  patternCanvas = document.createElement('canvas')
+  patternCanvas.width = WIDTH
+  patternCanvas.height = HEIGHT
+  patternCtx = patternCanvas.getContext('2d')
   drawBg()
   render()
   registerTargetEvent(window, 'keydown', onKeyDown)
   registerTargetEvent(window, 'keyup', onKeyUp)
   startLoop(loop)
 })
-onBeforeUnmount(() => {})
 watch(muted, (m) => {
   if (!m) unlock()
 })

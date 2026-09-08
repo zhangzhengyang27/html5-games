@@ -53,6 +53,7 @@ let ufoTimer = 200
 let weaponTimer = 0
 let shieldTimer = 0
 let slowTimer = 0
+let lastTs = 0
 let keys = { left: false, right: false }
 
 function readBest() {
@@ -158,20 +159,19 @@ function startWave() {
 
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'idle') {
-    score.value = 0
-    lives.value = 3
-    wave.value = 1
-    won.value = false
-    newRecord.value = false
-    weapon.value = 'single'
-    weaponTimer = 0
-    shieldTimer = 0
-    slowTimer = 0
-    player.x = W / 2 - player.w / 2
-    buildBunkers()
-    startWave()
-  }
+  score.value = 0
+  lives.value = 3
+  wave.value = 1
+  won.value = false
+  newRecord.value = false
+  weapon.value = 'single'
+  weaponTimer = 0
+  shieldTimer = 0
+  slowTimer = 0
+  player.x = W / 2 - player.w / 2
+  lastTs = 0
+  buildBunkers()
+  startWave()
   status.value = 'running'
   play('start')
   loop()
@@ -179,6 +179,7 @@ function start() {
 function resume() {
   if (status.value === 'paused') {
     status.value = 'running'
+    lastTs = 0
     loop()
   }
 }
@@ -230,10 +231,10 @@ function spawnAlienBullet() {
   alienBullets.push({ x: a.x + a.w / 2, y: a.y + a.h, vx: rand(-0.8, 0.8), vy: rand(3.5, 4.5) })
 }
 
-function stepAliens() {
+function stepAliens(dt) {
   const total = COLS * ROWS
   let speed = (0.6 + (1 - aliveCount() / total) * 2.6) * (slowTimer > 0 ? 0.5 : 1)
-  for (const a of aliens) if (a.alive) a.x += speed * dir
+  for (const a of aliens) if (a.alive) a.x += speed * dir * dt
 
   let minX = Infinity
   let maxX = -Infinity
@@ -249,10 +250,10 @@ function stepAliens() {
   }
 }
 
-function updateBoss() {
-  boss.x += boss.vx
+function updateBoss(dt) {
+  boss.x += boss.vx * dt
   if (boss.x < 16 || boss.x + boss.w > W - 16) boss.vx *= -1
-  boss.shootTimer--
+  boss.shootTimer -= dt
   if (boss.shootTimer <= 0) {
     const n = 3 + ((Math.random() * 3) | 0)
     for (let k = 0; k < n; k++) {
@@ -277,44 +278,46 @@ function applyPowerup(type) {
   if (!muted.value) play('coin')
 }
 
-function loop() {
+function loop(ts) {
   if (status.value !== 'running') return
-  update()
+  const dt = lastTs ? Math.min(ts - lastTs, 50) / 16.67 : 1
+  lastTs = ts
+  update(dt)
   draw()
   raf = requestAnimationFrame(loop)
 }
 
-function update() {
-  if (keys.left) player.x -= 6
-  if (keys.right) player.x += 6
+function update(dt) {
+  if (keys.left) player.x -= 6 * dt
+  if (keys.right) player.x += 6 * dt
   player.x = clamp(player.x, 16, W - 16 - player.w)
 
   // 触屏：按住舞台期间自动开火
   if (touchFiring) shoot()
 
-  if (shootCd > 0) shootCd--
-  if (weaponTimer > 0) weaponTimer--
-  if (shieldTimer > 0) shieldTimer--
-  if (slowTimer > 0) slowTimer--
+  if (shootCd > 0) shootCd -= dt
+  if (weaponTimer > 0) weaponTimer -= dt
+  if (shieldTimer > 0) shieldTimer -= dt
+  if (slowTimer > 0) slowTimer -= dt
 
-  if (boss) updateBoss()
-  else stepAliens()
+  if (boss) updateBoss(dt)
+  else stepAliens(dt)
 
-  alienShootTimer--
+  alienShootTimer -= dt
   if (alienShootTimer <= 0 && aliveCount() > 0) {
     spawnAlienBullet()
     alienShootTimer = 40 + ((Math.random() * 55) | 0)
   }
 
   // UFO
-  ufoTimer--
+  ufoTimer -= dt
   if (ufoTimer <= 0 && !ufo) {
     const fromLeft = Math.random() < 0.5
     ufo = { x: fromLeft ? -32 : W + 32, y: 64, w: 32, h: 14, vx: (fromLeft ? 1 : -1) * 2.4 }
     ufoTimer = rand(480, 900)
   }
   if (ufo) {
-    ufo.x += ufo.vx
+    ufo.x += ufo.vx * dt
     if (ufo.x < -44 || ufo.x > W + 44) ufo = null
   }
 
@@ -323,8 +326,8 @@ function update() {
   // 玩家子弹
   for (let i = playerBullets.length - 1; i >= 0; i--) {
     const b = playerBullets[i]
-    b.x += b.vx
-    b.y += b.vy
+    b.x += b.vx * dt
+    b.y += b.vy * dt
     if (b.y < -10 || b.x < -10 || b.x > W + 10) {
       playerBullets.splice(i, 1)
       continue
@@ -390,8 +393,8 @@ function update() {
   // 外星子弹
   for (let i = alienBullets.length - 1; i >= 0; i--) {
     const b = alienBullets[i]
-    b.x += b.vx
-    b.y += b.vy
+    b.x += b.vx * dt
+    b.y += b.vy * dt
     if (b.y > H + 10) {
       alienBullets.splice(i, 1)
       continue
@@ -428,7 +431,7 @@ function update() {
   // 道具
   for (let i = powerups.length - 1; i >= 0; i--) {
     const p = powerups[i]
-    p.y += p.vy
+    p.y += p.vy * dt
     if (p.y > H + 10) {
       powerups.splice(i, 1)
       continue

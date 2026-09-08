@@ -25,6 +25,7 @@ const newRecord = ref(false)
 
 let ctx = null
 let raf = 0
+let lastTs = 0
 let paddle = { x: W / 2 - 40, w: 80, h: 10, y: H - 18 }
 let ball = { x: W / 2, y: H - 30, r: 7, dx: 3, dy: -3, speed: 4 }
 let bricks = []
@@ -88,12 +89,14 @@ function start() {
   unlock()
   if (status.value === 'over' || status.value === 'won' || status.value === 'idle') fullReset()
   status.value = 'running'
+  lastTs = 0
   play('start')
   loop()
 }
 function resume() {
   if (status.value === 'paused') {
     status.value = 'running'
+    lastTs = 0
     loop()
   }
 }
@@ -123,20 +126,22 @@ function finish(win) {
   play(win ? 'win' : 'gameover')
 }
 
-function loop() {
+function loop(ts) {
   if (status.value !== 'running') return
-  update()
+  const dt = lastTs ? Math.min(ts - lastTs, 50) / 16.67 : 1
+  lastTs = ts
+  update(dt)
   draw()
   raf = requestAnimationFrame(loop)
 }
 
-function update() {
-  if (keys.left) paddle.x -= 7
-  if (keys.right) paddle.x += 7
+function update(dt) {
+  if (keys.left) paddle.x -= 7 * dt
+  if (keys.right) paddle.x += 7 * dt
   paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x))
 
-  ball.x += ball.dx
-  ball.y += ball.dy
+  ball.x += ball.dx * dt
+  ball.y += ball.dy * dt
 
   if (ball.x - ball.r < 0 || ball.x + ball.r > W) {
     ball.dx *= -1
@@ -146,7 +151,7 @@ function update() {
 
   if (
     ball.y + ball.r >= paddle.y &&
-    ball.y + ball.r <= paddle.y + paddle.h + Math.abs(ball.dy) &&
+    ball.y + ball.r <= paddle.y + paddle.h + Math.abs(ball.dy) * dt &&
     ball.x >= paddle.x &&
     ball.x <= paddle.x + paddle.w
   ) {
@@ -260,7 +265,12 @@ function onGlobalKey(e) {
 }
 
 onMounted(() => {
-  ctx = canvasRef.value.getContext('2d')
+  const canvas = canvasRef.value
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = W * dpr
+  canvas.height = H * dpr
+  ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   buildBricks()
   draw()
   window.addEventListener('keydown', onKeyDown)
@@ -309,8 +319,6 @@ watch(muted, (m) => {
 
     <canvas
       ref="canvasRef"
-      :width="W"
-      :height="H"
       class="game-canvas"
       @pointermove="onPointer"
       @pointerdown="onPointer"

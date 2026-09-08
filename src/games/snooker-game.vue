@@ -61,7 +61,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue'
+import { onMounted, ref, computed, watch, reactive } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
@@ -76,10 +76,11 @@ const newRecord = ref(false)
 const best = ref(readBest())
 
 let ctx = null
-let balls = []
+const balls = reactive([])
 let aiming = false
 let aimPoint = null
 let collisionSoundBudget = 0
+let lastTime = 0
 const { startLoop, registerTargetEvent } = useAnimationLoop({ pauseWhenHidden: true })
 
 const radius = 14
@@ -124,11 +125,11 @@ const createBall = (x, y, color, isCue = false) => ({
 })
 
 function resetTable() {
-  balls = [createBall(190, 260, '#f8fafc', true)]
+  const list = [createBall(190, 260, '#f8fafc', true)]
   let row = 0
   for (let count = 5; count >= 1; count--) {
     for (let i = 0; i < count; i++) {
-      balls.push(
+      list.push(
         createBall(
           600 + row * (radius * 1.9),
           260 - (count - 1) * radius + i * radius * 2,
@@ -138,6 +139,7 @@ function resetTable() {
     }
     row += 1
   }
+  balls.splice(0, balls.length, ...list)
 }
 function start() {
   unlock()
@@ -157,13 +159,14 @@ function win() {
   play('win')
 }
 
-const moveBalls = () => {
+const moveBalls = (factor) => {
   balls.forEach((b) => {
     if (!b.active) return
-    b.x += b.vx
-    b.y += b.vy
-    b.vx *= 0.992
-    b.vy *= 0.992
+    b.x += b.vx * factor
+    b.y += b.vy * factor
+    const damp = Math.pow(0.992, factor)
+    b.vx *= damp
+    b.vy *= damp
     if (Math.abs(b.vx) < 0.02) b.vx = 0
     if (Math.abs(b.vy) < 0.02) b.vy = 0
     if (b.x < 50 + b.radius || b.x > 830 - b.radius) {
@@ -281,13 +284,16 @@ const drawAim = () => {
   ctx.fillRect(866, 300 - (len / 140) * 180, 10, (len / 140) * 180)
   ctx.restore()
 }
-const render = () => {
+const render = (time) => {
   const canvas = canvasRef.value
   if (!canvas || !ctx) return
+  const delta = lastTime ? Math.min(time - lastTime, 100) : 16.67
+  lastTime = time
+  const factor = delta / 16.67
   collisionSoundBudget = 2
   drawTable(canvas)
   collideBalls()
-  moveBalls()
+  moveBalls(factor)
   pocketCheck()
   balls.forEach(drawBall)
   drawAim()
@@ -296,8 +302,8 @@ const getCanvasPoint = (event) => {
   const canvas = canvasRef.value
   const rect = canvas.getBoundingClientRect()
   return {
-    x: (event.clientX - rect.left) * (canvas.width / rect.width),
-    y: (event.clientY - rect.top) * (canvas.height / rect.height),
+    x: (event.clientX - rect.left) * (880 / rect.width),
+    y: (event.clientY - rect.top) * (520 / rect.height),
   }
 }
 const handleDown = (event) => {
@@ -333,9 +339,11 @@ const handleUp = () => {
 
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = 880
-  canvas.height = 520
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = 880 * dpr
+  canvas.height = 520 * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   resetTable()
   registerTargetEvent(window, 'pointermove', handleMove)
   registerTargetEvent(window, 'pointerup', handleUp)

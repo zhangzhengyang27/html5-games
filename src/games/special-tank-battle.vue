@@ -288,7 +288,7 @@ function shootFrom(tank) {
   })
   if (tank.type === 'player') play('shoot')
 }
-function updatePlayer() {
+function updatePlayer(factor) {
   if (!player) return
   let dir = null
   if (keys.left) dir = 'left'
@@ -298,8 +298,8 @@ function updatePlayer() {
   if (dir) {
     player.dir = dir
     const v = directions[dir]
-    const nx = player.x + v.x * player.speed
-    const ny = player.y + v.y * player.speed
+    const nx = player.x + v.x * player.speed * factor
+    const ny = player.y + v.y * player.speed * factor
     if (canMoveTo(player, nx, ny)) {
       player.x = nx
       player.y = ny
@@ -310,17 +310,17 @@ function updatePlayer() {
     shootCooldown = 22
   }
 }
-function updateEnemies() {
+function updateEnemies(factor) {
   enemies.forEach((e) => {
-    e.moveTick -= 1
-    e.shootTick -= 1
+    e.moveTick -= factor
+    e.shootTick -= factor
     if (e.moveTick <= 0) {
       e.dir = ['left', 'right', 'up', 'down'][Math.floor(Math.random() * 4)]
       e.moveTick = 40 + Math.floor(Math.random() * 50)
     }
     const v = directions[e.dir]
-    const nx = e.x + v.x * e.speed
-    const ny = e.y + v.y * e.speed
+    const nx = e.x + v.x * e.speed * factor
+    const ny = e.y + v.y * e.speed * factor
     if (canMoveTo(e, nx, ny)) {
       e.x = nx
       e.y = ny
@@ -334,10 +334,10 @@ function updateEnemies() {
 function hitBullet(b, t) {
   return Math.abs(b.x - t.x) < t.size / 2 && Math.abs(b.y - t.y) < t.size / 2
 }
-function updateBullets() {
+function updateBullets(factor) {
   bullets = bullets.filter((b) => {
-    b.x += b.vx
-    b.y += b.vy
+    b.x += b.vx * factor
+    b.y += b.vy * factor
     if (b.x < 0 || b.y < 0 || b.x > size || b.y > size) return false
     const wall = walls.find(
       (w) => w.alive && b.x >= w.x && b.x <= w.x + cell && b.y >= w.y && b.y <= w.y + cell
@@ -418,10 +418,11 @@ function frame(time) {
   const delta = time - lastTime
   lastTime = time
   if (status.value === 'running' && delta < 80) {
-    shootCooldown -= 1
-    updatePlayer()
-    updateEnemies()
-    updateBullets()
+    const factor = delta / 16.67
+    shootCooldown -= factor
+    updatePlayer(factor)
+    updateEnemies(factor)
+    updateBullets(factor)
   }
   draw()
 }
@@ -451,9 +452,11 @@ function pressKey(k, down) {
 }
 onMounted(() => {
   const canvas = canvasRef.value
-  canvas.width = size
-  canvas.height = size
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = size * dpr
+  canvas.height = size * dpr
   ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   resetGame()
   registerTargetEvent(window, 'keydown', onKeyDown)
   registerTargetEvent(window, 'keyup', onKeyUp)
