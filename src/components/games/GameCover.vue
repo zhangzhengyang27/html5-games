@@ -8,7 +8,7 @@
  * - 图案由 id 哈希决定，同一款永远一致、款款不同；
  * - 模块级缓存，同一游戏只绘制一次。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { localGameCategoryMap } from '@/config/games'
 import type { LocalGame } from '@/config/games'
 
@@ -18,6 +18,28 @@ const props = defineProps<{
 
 /** 模块级缓存：id -> dataURL（跨组件实例共享） */
 const coverCache = new Map<string, string>()
+
+/**
+ * 字体竞态防护：font-display:swap 下首次出图可能早于 Inter 就绪，
+ * 标题会以系统字体绘制并被缓存。三重信号触发重绘（全部幂等，开销毫秒级）：
+ * 1) fonts.load 显式等待 canvas 用到的两个字重（覆盖字体面已注册的常规路径）；
+ * 2) fonts.ready 全局就绪兜底；
+ * 3) loadingdone 事件（覆盖「模块初始化早于字体面注册」的竞态：load 空 resolve 的场景）。
+ * 任一信号就绪即清缓存重绘；字体源不可达（离线）时保持现状不阻塞。
+ */
+const cacheVersion = ref(0)
+if (typeof document !== 'undefined' && document.fonts) {
+  const regen = () => {
+    if (coverCache.size) {
+      coverCache.clear()
+      cacheVersion.value++
+    }
+  }
+  document.fonts.load('700 52px Inter').then(regen).catch(() => {})
+  document.fonts.load('600 19px Inter').then(regen).catch(() => {})
+  document.fonts.ready.then(regen).catch(() => {})
+  document.fonts.addEventListener('loadingdone', regen)
+}
 
 const W = 640
 const H = 400
@@ -274,6 +296,7 @@ function renderCover(game: LocalGame): string {
 }
 
 const coverSrc = computed(() => {
+  void cacheVersion.value // 字体就绪清缓存后触发依赖重算
   const key = props.game.id
   const hit = coverCache.get(key)
   if (hit) return hit
