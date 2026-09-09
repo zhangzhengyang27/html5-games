@@ -132,6 +132,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { play, unlock } = useGameAudio()
 
@@ -258,7 +259,7 @@ const score = ref(0)
 const level = ref(1)
 const lines = ref(0)
 const elapsedSeconds = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle') // idle | playing | paused | over
 const newRecord = ref(false)
 
@@ -277,21 +278,6 @@ const formattedTime = computed(() => {
   const s = String(elapsedSeconds.value % 60).padStart(2, '0')
   return `${m}:${s}`
 })
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 function createEmptyBoard() {
   return Array.from({ length: ROWS }, () => Array(COLS).fill(null))
 }
@@ -437,7 +423,7 @@ function clearLines() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
 }
 function spawnNextPiece() {
@@ -522,7 +508,7 @@ function endGame() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

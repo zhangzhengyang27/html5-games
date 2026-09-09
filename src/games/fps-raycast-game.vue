@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -17,7 +18,7 @@ const FOV_PLANE = 0.66
 const TOTAL_ENEMIES = 7
 
 const canvasRef = ref(null)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 const hp = ref(100)
@@ -40,13 +41,6 @@ let keys = {}
 let muzzleFlash = 0
 let hurtFx = 0
 let pointerLocked = false
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 /* ─── 地图生成 ─── */
 function genMap() {
@@ -127,7 +121,7 @@ function finish(win) {
   cancelAnimationFrame(raf)
   if (pointerLocked && document.exitPointerLock) document.exitPointerLock()
   const score = kills.value * 100 + (win ? 500 : 0) + Math.floor(hp.value)
-  if (score > best.value) { best.value = score; newRecord.value = true; writeBest(best.value) }
+  if (score > best.value) { best.value = score; newRecord.value = true; writeHighScore(BEST_KEY, best.value) }
   play(win ? 'win' : 'gameover')
 }
 

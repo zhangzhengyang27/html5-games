@@ -85,6 +85,7 @@ import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useCanvasStage } from '@/composables/useCanvas'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { play, unlock } = useGameAudio()
 
@@ -100,7 +101,7 @@ const tileRefs = ref([])
 const status = ref('idle')
 const moves = ref(0)
 const seconds = ref(0)
-const bestMoves = ref(readBest())
+const bestMoves = ref(readHighScore(BEST_KEY))
 const newRecord = ref(false)
 
 const {
@@ -119,21 +120,6 @@ let draggingId = null
 let dragOrigin = { x: 0, y: 0 }
 let maxZIndex = 10
 let timer = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 const homeX = (col) => col * pieceWidth.value
 const homeY = (row) => row * pieceHeight.value
 
@@ -302,7 +288,7 @@ function win() {
   if (!bestMoves.value || moves.value < bestMoves.value) {
     bestMoves.value = moves.value
     newRecord.value = true
-    writeBest(moves.value)
+    writeHighScore(BEST_KEY, moves.value)
   }
   play('win')
 }

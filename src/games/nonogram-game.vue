@@ -8,6 +8,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -67,7 +68,7 @@ const levelIndex = ref(0)
 const status = ref('idle') // idle | running | won
 const moves = ref(0)
 const elapsed = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const newRecord = ref(false)
 const markMode = ref(false) // false=填色, true=标记X
 
@@ -75,21 +76,6 @@ let ctx = null
 let grid = [] // 0=空 1=填 2=X
 let timer = null
 let startTime = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function currentLevel() {
   return LEVELS[levelIndex.value]
@@ -177,7 +163,7 @@ function finish() {
   if (best.value === 0 || elapsed.value < best.value) {
     best.value = elapsed.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('win')
   draw()

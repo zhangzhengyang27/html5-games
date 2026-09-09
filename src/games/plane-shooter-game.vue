@@ -78,13 +78,14 @@ import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
 const BEST_KEY = 'h5g:plane-shooter-game-best'
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const lives = ref(3)
 const fireLevel = ref(1)
 const status = ref('idle') // idle | running | over
@@ -124,21 +125,6 @@ let enemies = []
 let explosions = []
 let powerups = []
 
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
-
 function resetGame() {
   score.value = 0
   lives.value = 3
@@ -170,7 +156,7 @@ function endGame() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

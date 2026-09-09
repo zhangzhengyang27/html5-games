@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -40,7 +41,7 @@ const FRUITS = [
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 const hasWatermelon = ref(false)
@@ -59,13 +60,6 @@ let dangerTimer = 0
 let particles = []
 let floatTexts = []
 let mergeFlash = 0
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 function randomDropLevel() {
   return Math.floor(Math.random() * (MAX_DROP_LEVEL + 1))
@@ -107,7 +101,7 @@ function finish() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

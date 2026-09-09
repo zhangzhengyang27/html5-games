@@ -8,6 +8,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -35,7 +36,7 @@ const canvasRef = ref(null)
 const mode = ref('ai') // ai | 2p
 const score = ref({ black: 2, white: 2 })
 const turn = ref(BLACK)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle') // idle | running | over
 const newRecord = ref(false)
 const thinking = ref(false)
@@ -45,21 +46,6 @@ let ctx = null
 let board = []
 let anims = []
 let aiTimer = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function initBoard() {
   board = Array.from({ length: N }, () => Array(N).fill(EMPTY))
@@ -187,7 +173,7 @@ function finish() {
   if (diffN > best.value) {
     best.value = diffN
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('win')
 }

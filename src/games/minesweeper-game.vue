@@ -8,6 +8,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -37,7 +38,7 @@ const diff = ref('easy')
 const score = ref(0) // 已翻开格数
 const flags = ref(0)
 const time = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle') // idle | running | over | won
 const newRecord = ref(false)
 const flagMode = ref(false)
@@ -52,21 +53,6 @@ let cols = 9
 let mineCount = 10
 let revealedCount = 0
 let safeClick = false // 首击安全已消费
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function cellAt(r, c) {
   return r >= 0 && r < rows && c >= 0 && c < cols ? board[r][c] : null
@@ -136,7 +122,7 @@ function finish(win) {
   if (win && time.value > best.value) {
     best.value = time.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(win ? 'win' : 'explode')
 }

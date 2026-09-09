@@ -78,6 +78,7 @@ import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useCanvasStage } from '@/composables/useCanvas'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -91,7 +92,7 @@ const { canvasRef, ctxRef, size, startLoop, stopLoop, registerTargetEvent } = us
 const state = ref('idle') // idle | running | paused | over
 const score = ref(0)
 const level = ref(1)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const newRecord = ref(false)
 
 let snake = []
@@ -102,21 +103,6 @@ let eaten = 0
 let acc = 0
 let last = 0
 let cell = 20
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function speedMs() {
   return Math.max(70, 150 - (level.value - 1) * 12)
@@ -181,7 +167,7 @@ function gameOver() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

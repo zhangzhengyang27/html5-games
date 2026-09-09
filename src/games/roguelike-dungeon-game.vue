@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -19,7 +20,7 @@ const VIEW_R = 5.5
 const MAX_FLOOR = 10
 
 const canvasRef = ref(null)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 // HUD 响应式
@@ -48,13 +49,6 @@ let cam = { x: 0, y: 0 }
 let keys = {}
 let attackFx = 0
 let floorFlash = 0
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 /* ─── 地牢生成 ─── */
 function genDungeon() {
@@ -231,7 +225,7 @@ function finish(win) {
   status.value = win ? 'won' : 'over'
   cancelAnimationFrame(raf)
   const score = floor.value
-  if (score > best.value) { best.value = score; newRecord.value = true; writeBest(best.value) }
+  if (score > best.value) { best.value = score; newRecord.value = true; writeHighScore(BEST_KEY, best.value) }
   play(win ? 'win' : 'gameover')
 }
 

@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -18,7 +19,7 @@ const GRID = 4
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const kills = ref(0)
 const keysHeld = ref(0)
 const hp = ref(6)
@@ -41,13 +42,6 @@ let transition = 0 // 0=none, >0=fade out, <0=fade in
 let transitionDir = null
 let keys = { up: false, down: false, left: false, right: false, attack: false }
 let particles = []
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 // ─── 房间定义 ───
 // doors: n/s/e/w = 'open' | 'locked' | null
@@ -171,7 +165,7 @@ function restart() { cancelAnimationFrame(raf); start() }
 function finish(win) {
   status.value = win ? 'won' : 'over'
   cancelAnimationFrame(raf)
-  if (score.value > best.value) { best.value = score.value; newRecord.value = true; writeBest(best.value) }
+  if (score.value > best.value) { best.value = score.value; newRecord.value = true; writeHighScore(BEST_KEY, best.value) }
   play(win ? 'win' : 'gameover')
 }
 

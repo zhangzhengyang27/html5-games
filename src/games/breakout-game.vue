@@ -7,6 +7,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -17,7 +18,7 @@ const brickColors = ['#c0c1ff', '#a5d8ff', '#ffd6a5', '#b9fbc0', '#ffc6ff']
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const lives = ref(3)
 const level = ref(1)
 const status = ref('idle') // idle | running | paused | over | won
@@ -30,21 +31,6 @@ let paddle = { x: W / 2 - 40, w: 80, h: 10, y: H - 18 }
 let ball = { x: W / 2, y: H - 30, r: 7, dx: 3, dy: -3, speed: 4 }
 let bricks = []
 let keys = { left: false, right: false }
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function buildBricks() {
   bricks = []
@@ -121,7 +107,7 @@ function finish(win) {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(win ? 'win' : 'gameover')
 }

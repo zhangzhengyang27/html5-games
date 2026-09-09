@@ -105,6 +105,7 @@ import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -112,7 +113,7 @@ const BEST_KEY = 'h5g:racer-game-best'
 const canvasRef = ref(null)
 const status = ref('idle')
 const distance = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const timeLeft = ref(60)
 const newRecord = ref(false)
 const speedKmh = ref(0)
@@ -159,21 +160,6 @@ const game = {
     car: { maxSpeed: 50, friction: 0.4, acc: 0.85, deAcc: 0.5 },
     keypress: { up: false, left: false, right: false, down: false },
   },
-}
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
 }
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max)
@@ -488,7 +474,7 @@ function endGame() {
   if (distance.value > best.value) {
     best.value = distance.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

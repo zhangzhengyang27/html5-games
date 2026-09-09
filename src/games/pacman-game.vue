@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -74,7 +75,7 @@ function parseMaze() {
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const lives = ref(3)
 const level = ref(1)
 const status = ref('idle')
@@ -103,13 +104,6 @@ const MODE_SCHEDULE = [
 ]
 let dotsEaten = 0
 let mouthPhase = 0
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 function tileAt(c, r) {
   if (r < 0 || r >= ROWS) return 1
@@ -228,7 +222,7 @@ function finish(win) {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(win ? 'win' : 'gameover')
 }

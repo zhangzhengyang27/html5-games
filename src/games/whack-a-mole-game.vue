@@ -8,6 +8,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -22,7 +23,7 @@ const GAME_SECONDS = 45
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const timeLeft = ref(GAME_SECONDS)
 const combo = ref(0)
 const status = ref('idle') // idle | running | over
@@ -35,21 +36,6 @@ let acc = 0
 let spawnAcc = 0
 let moles = []
 let sparks = []
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function spawnInterval() {
   // 剩余时间越少，地鼠出现越快（1.05s → 0.55s）
@@ -98,7 +84,7 @@ function finish() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(newRecord.value ? 'win' : 'gameover')
 }

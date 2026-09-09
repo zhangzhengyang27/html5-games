@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -15,7 +16,7 @@ const H = 480
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const lives = ref(3)
 const grenades = ref(3)
 const wave = ref(1)
@@ -40,13 +41,6 @@ let enemiesThisWave = 0
 let enemiesKilledThisWave = 0
 let fireRateBoost = 0
 let shake = 0
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 function fullReset() {
   score.value = 0
@@ -93,7 +87,7 @@ function restart() { cancelAnimationFrame(raf); start() }
 function finish(win) {
   status.value = win ? 'won' : 'over'
   cancelAnimationFrame(raf)
-  if (score.value > best.value) { best.value = score.value; newRecord.value = true; writeBest(best.value) }
+  if (score.value > best.value) { best.value = score.value; newRecord.value = true; writeHighScore(BEST_KEY, best.value) }
   play(win ? 'win' : 'gameover')
 }
 

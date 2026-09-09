@@ -98,6 +98,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { play, unlock } = useGameAudio()
 
@@ -109,7 +110,7 @@ const level = ref(1)
 const score = ref(0)
 const lives = ref(START_LIVES)
 const combo = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const newRecord = ref(false)
 const cells = ref([])
 const oddIndex = ref(0)
@@ -121,21 +122,6 @@ const flash = ref({ index: -1, type: '' })
 
 let raf = 0
 let last = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 const gridSize = computed(() => Math.min(2 + Math.floor((level.value - 1) / 2), 7))
 const boardStyle = computed(() => ({
@@ -198,7 +184,7 @@ function gameOver() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

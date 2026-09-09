@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -49,7 +50,7 @@ const SHOP_ITEMS = [
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle') // idle | running | paused | over | won | shop
 const newRecord = ref(false)
 const level = ref(1)
@@ -71,13 +72,6 @@ let hookState = 'idle' // idle | extending | retracting
 let objects = []
 let caughtObj = null
 let timerAccum = 0
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 function generateObjects(lvIdx) {
   objects = []
@@ -169,7 +163,7 @@ function finish(win) {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(win ? 'win' : 'gameover')
   draw()

@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -21,7 +22,7 @@ const MAZE_X = (W - SIZE * CELL) / 2
 const MAZE_Y = (H - SIZE * CELL) / 2
 
 const canvasRef = ref(null)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 const hp = ref(5)
@@ -44,13 +45,6 @@ let particles = []
 let keys = {}
 let elapsed = 0
 let exitOpen = false
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 /* ─── DFS 迷宫生成 ─── */
 function genMaze() {
@@ -193,7 +187,7 @@ function finish(win) {
   status.value = win ? 'won' : 'over'
   cancelAnimationFrame(raf)
   const score = win ? Math.ceil(timeLeft.value) + keysCollected.value * 10 + hp.value * 5 : 0
-  if (score > best.value) { best.value = score; newRecord.value = true; writeBest(best.value) }
+  if (score > best.value) { best.value = score; newRecord.value = true; writeHighScore(BEST_KEY, best.value) }
   play(win ? 'win' : 'gameover')
 }
 

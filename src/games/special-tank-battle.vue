@@ -131,6 +131,7 @@ import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -139,7 +140,7 @@ const canvasRef = ref(null)
 const lives = ref(3)
 const score = ref(0)
 const wave = ref(1)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 
@@ -184,21 +185,6 @@ const SPAWNS = [
   [2.5, 2.5, '#f472b6'],
   [12.5, 12.5, '#ef4444'],
 ]
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 function buildWalls() {
   walls = []
   mapRows.forEach((row, r) => {
@@ -258,7 +244,7 @@ function endGame() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

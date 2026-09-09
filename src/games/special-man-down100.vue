@@ -94,6 +94,7 @@ import { onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -101,7 +102,7 @@ const BEST_KEY = 'h5g:special-man-down100-best'
 const canvasRef = ref(null)
 const lives = ref(3)
 const level = ref(1)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 
@@ -118,21 +119,6 @@ const height = 540
 const gravity = 0.34
 const moveSpeed = 3.6
 const random = (min, max) => Math.random() * (max - min) + min
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 function buildPlayer() {
   return { x: width / 2 - 14, y: 120, w: 28, h: 40, vx: 0, vy: 0, hurtUntil: 0 }
 }
@@ -167,7 +153,7 @@ function endGame() {
   if (level.value > best.value) {
     best.value = level.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

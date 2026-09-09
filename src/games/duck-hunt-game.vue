@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -17,7 +18,7 @@ const RELOAD_TIME = 80 // frames at 60fps
 
 const canvasRef = ref(null)
 const score = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const ammo = ref(MAX_AMMO)
 const round = ref(1)
 const status = ref('idle')
@@ -32,21 +33,6 @@ let crosshair = { x: W / 2, y: H / 2, recoil: 0, flash: 0 }
 let reloadTimer = 0
 let combo = 0
 let roundState = { total: 0, hits: 0, spawned: 0, spawnTimer: 0, ending: false, endTimer: 0 }
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function roundConfig(r) {
   return {
@@ -130,7 +116,7 @@ function finish(win) {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(win ? 'win' : 'gameover')
 }

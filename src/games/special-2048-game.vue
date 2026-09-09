@@ -112,6 +112,7 @@ import { computed, onMounted, ref } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useAnimationLoop } from '@/composables/useAnimationLoop'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { play, unlock } = useGameAudio()
 
@@ -119,7 +120,7 @@ const sizes = [3, 4, 5, 6]
 const BEST_KEY = 'h5g:special-2048-game-best'
 const dimension = ref(4)
 const score = ref(0)
-const bestScore = ref(readBest())
+const bestScore = ref(readHighScore(BEST_KEY))
 const moveCount = ref(0)
 const tiles = ref([])
 const boardShaking = ref(false)
@@ -129,21 +130,6 @@ let reached2048 = false
 
 let nextTileId = 1
 const { registerTargetEvent } = useAnimationLoop()
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 const tileSize = computed(() => Math.max(52, Math.floor(320 / dimension.value)))
 const boardStyle = computed(() => ({
@@ -311,7 +297,7 @@ function move(direction) {
   if (score.value > bestScore.value) {
     bestScore.value = score.value
     newRecord.value = true
-    writeBest(bestScore.value)
+    writeHighScore(BEST_KEY, bestScore.value)
   }
   if (!reached2048 && tiles.value.some((t) => t.value >= 2048)) {
     reached2048 = true

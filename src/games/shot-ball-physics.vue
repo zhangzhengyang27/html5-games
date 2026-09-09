@@ -76,6 +76,7 @@ import { ref, watch, onBeforeUnmount } from 'vue'
 import { useCanvasStage } from '@/composables/useCanvas'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -93,7 +94,7 @@ const score = ref(0)
 const lives = ref(3)
 const level = ref(1)
 const combo = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const newRecord = ref(false)
 
 let balls = []
@@ -102,21 +103,6 @@ let spawnAcc = 0
 let popped = 0
 let lastCombo = 0
 let last = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 
 function radius() {
   return Math.max(12, Math.min(size.width, size.height) / 16)
@@ -176,7 +162,7 @@ function endGame() {
   if (score.value > best.value) {
     best.value = score.value
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play('gameover')
 }

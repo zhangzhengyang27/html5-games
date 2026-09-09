@@ -90,6 +90,7 @@
 import { ref, onBeforeUnmount } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { play, unlock } = useGameAudio()
 
@@ -165,28 +166,13 @@ const status = ref('idle')
 const level = ref(1)
 const moves = ref(0)
 const seconds = ref(0)
-const bestMoves = ref(readBest())
+const bestMoves = ref(readHighScore(BEST_KEY))
 const statusText = ref('点击水管旋转方向，让水流连通到终点。')
 const statusKind = ref('idle')
 const justWon = ref(false)
 
 let timer = 0
 let winTimer = 0
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function writeBest(v) {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    /* ignore */
-  }
-}
 function getConnectors(cell) {
   if (cell.type === 'empty') return []
   if (cell.type === 'straight') return [0, 2].map((v) => (v + cell.rotation) % 4)
@@ -274,7 +260,7 @@ function rotateCell(cell) {
     statusKind.value = 'success'
     if (!bestMoves.value || moves.value < bestMoves.value) {
       bestMoves.value = moves.value
-      writeBest(moves.value)
+      writeHighScore(BEST_KEY, moves.value)
     }
     window.clearTimeout(winTimer)
     winTimer = window.setTimeout(() => {

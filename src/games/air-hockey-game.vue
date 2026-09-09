@@ -6,6 +6,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameShell from '@/components/games/GameShell.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { readHighScore, writeHighScore } from '@/utils/highScore'
 
 const { muted, play, unlock } = useGameAudio()
 
@@ -22,7 +23,7 @@ const WIN_SCORE = 7
 const canvasRef = ref(null)
 const playerScore = ref(0)
 const aiScore = ref(0)
-const best = ref(readBest())
+const best = ref(readHighScore(BEST_KEY))
 const status = ref('idle')
 const newRecord = ref(false)
 
@@ -35,13 +36,6 @@ let ai = { x: W / 2, y: 80 }
 let puckTrail = []
 let goalFlash = 0
 let goalFlashSide = 0 // -1 top, 1 bottom
-
-function readBest() {
-  try { return Number(localStorage.getItem(BEST_KEY)) || 0 } catch { return 0 }
-}
-function writeBest(v) {
-  try { localStorage.setItem(BEST_KEY, String(v)) } catch { /* ignore */ }
-}
 
 function inGoalX(x) {
   return x > W / 2 - GOAL_W / 2 && x < W / 2 + GOAL_W / 2
@@ -93,7 +87,7 @@ function finish(playerWon) {
   if (total > best.value) {
     best.value = total
     newRecord.value = true
-    writeBest(best.value)
+    writeHighScore(BEST_KEY, best.value)
   }
   play(playerWon ? 'win' : 'gameover')
   draw()
