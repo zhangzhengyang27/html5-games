@@ -303,7 +303,7 @@ watch(
 onMounted(async () => {
   const video = videoRef.value
   if (!video) return
-  video.src = '/games/media/mov_bbb.mp4'
+  video.src = '/media/mov_bbb.mp4'
   buildPieces()
   try {
     await video.play()
