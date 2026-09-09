@@ -57,7 +57,8 @@ function buildBricks() {
 function resetBall() {
   ball.x = W / 2
   ball.y = H - 30
-  ball.speed = 4 + level.value
+  // 3 + 关卡：第 1 关 4、第 5 关 8，配合对角分量实际约 5.7 ~ 11.3 px/帧，保证可反应速度
+  ball.speed = 3 + level.value
   ball.dx = ball.speed
   ball.dy = -ball.speed
 }
@@ -73,7 +74,9 @@ function fullReset() {
 
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'won' || status.value === 'idle') fullReset()
+  // 任意状态下重开都完整重置（运行/暂停中点「重新开始」也生效），并停掉可能存在的旧循环
+  cancelAnimationFrame(raf)
+  fullReset()
   status.value = 'running'
   lastTs = 0
   play('start')
@@ -95,10 +98,6 @@ function pause() {
 function togglePause() {
   if (status.value === 'running') pause()
   else if (status.value === 'paused') resume()
-}
-function restart() {
-  cancelAnimationFrame(raf)
-  start()
 }
 
 function finish(win) {
@@ -122,6 +121,15 @@ function loop(ts) {
 }
 
 function update(dt) {
+  // 卡顿帧 dt 最大可达 3（50ms 钳制），拆成子步防止单帧位移超过砖块厚度而穿透
+  const steps = Math.max(1, Math.ceil(dt))
+  for (let i = 0; i < steps; i++) {
+    tick(dt / steps)
+    if (status.value !== 'running') return
+  }
+}
+
+function tick(dt) {
   if (keys.left) paddle.x -= 7 * dt
   if (keys.right) paddle.x += 7 * dt
   paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x))
@@ -136,11 +144,13 @@ function update(dt) {
   if (ball.y - ball.r < 0) ball.dy *= -1
 
   if (
+    ball.dy > 0 &&
     ball.y + ball.r >= paddle.y &&
     ball.y + ball.r <= paddle.y + paddle.h + Math.abs(ball.dy) * dt &&
     ball.x >= paddle.x &&
     ball.x <= paddle.x + paddle.w
   ) {
+    ball.y = paddle.y - ball.r
     ball.dy = -Math.abs(ball.dy)
     const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2)
     ball.dx = hit * ball.speed
@@ -158,17 +168,25 @@ function update(dt) {
   }
 
   let aliveCount = 0
+  let hitBrick = false
   for (const b of bricks) {
     if (!b.alive) continue
     aliveCount++
+    // 一帧最多撞一块砖：多块同时命中会让 dy 连续翻转相互抵消，球直接穿墙
+    if (hitBrick) continue
     if (
       ball.x + ball.r > b.x &&
       ball.x - ball.r < b.x + b.w &&
       ball.y + ball.r > b.y &&
       ball.y - ball.r < b.y + b.h
     ) {
+      hitBrick = true
       b.alive = false
-      ball.dy = -ball.dy
+      // 按重叠更浅的轴反弹：撞砖块侧面时水平回弹，而不是错误地竖直弹回
+      const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r))
+      const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r))
+      if (overlapX < overlapY) ball.dx = -ball.dx
+      else ball.dy = -ball.dy
       score.value += 10
       play('pop')
     }
@@ -285,7 +303,7 @@ watch(muted, (m) => {
     :paused="status === 'paused'"
     accent="#c0c1ff"
     instructions="← → 或鼠标 / 手指拖动挡板 · 空格 开始/暂停 · 清空砖块过关"
-    @restart="restart"
+    @restart="start"
     @toggle-pause="togglePause"
   >
     <template #hud>
