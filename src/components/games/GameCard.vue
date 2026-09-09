@@ -7,6 +7,7 @@
  * 分类色经 --cat-color 注入；attrs（含 data-card-index）透传根元素。
  */
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import GameCover from '@/components/games/GameCover.vue'
 import { localGameCategoryMap } from '@/config/games'
@@ -28,23 +29,34 @@ const emit = defineEmits<{
   open: [game: LocalGame]
 }>()
 
+const router = useRouter()
 const categoryColor = computed(
   () => localGameCategoryMap.get(props.game.category)?.color ?? 'rgb(var(--color-primary-rgb))'
 )
 const cardStyle = computed(() => ({ '--cat-color': categoryColor.value }))
 const isFeatured = computed(() => props.game.group === '核心精选')
+
+/** 真实链接语义：中键 / Cmd+点击 / 右键菜单由浏览器原生处理（新标签页打开） */
+const gameHref = computed(
+  () => router.resolve({ name: 'GameDetail', params: { id: props.game.id } }).href
+)
+
+function onCardClick(e: MouseEvent) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  emit('open', props.game)
+}
 </script>
 
 <template>
-  <article
+  <a
     class="game-card"
     :class="{ 'is-keyboard-active': active }"
     :style="cardStyle"
-    tabindex="0"
-    role="link"
+    :href="gameHref"
     :aria-label="`打开游戏：${game.title}`"
-    @click="emit('open', game)"
-    @keydown.enter="emit('open', game)"
+    @click="onCardClick"
+    @keydown.enter.prevent="emit('open', game)"
     @mouseenter="prefetchGame(game.id)"
     @focusin="prefetchGame(game.id)"
   >
@@ -64,7 +76,7 @@ const isFeatured = computed(() => props.game.group === '核心精选')
         </span>
       </div>
     </div>
-  </article>
+  </a>
 </template>
 
 <style scoped>

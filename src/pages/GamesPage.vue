@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { useRouter, useRoute } from 'vue-router'
 import { useListFilter } from '@/composables/useListFilter'
 import { usePagination } from '@/composables/usePagination'
 import { useListShortcuts } from '@/composables/useListShortcuts'
+import { rememberLobbyScroll } from '@/router'
 import { localGames, localGameCategories, localGameCategoryMap } from '@/config/games'
 import type { GameCategory, LocalGame } from '@/config/games'
 import type { ListFilterState } from '@/types'
@@ -15,6 +17,11 @@ import HallHero from '@/components/games/HallHero.vue'
 import GameCard from '@/components/games/GameCard.vue'
 
 defineOptions({ name: 'GamesPage' })
+
+// 进入游戏前记住大厅滚动位置，返回时由 router scrollBehavior 恢复
+onBeforeRouteLeave((to) => {
+  if (to.name === 'GameDetail') rememberLobbyScroll(window.scrollY)
+})
 
 type CategoryOption = 'all' | GameCategory
 type SortOption = 'latest' | 'random'
@@ -150,12 +157,12 @@ const games = computed<LocalGame[]>(() => {
   return filteredGames.value.slice(start, start + limit)
 })
 
+/** 打开游戏：应用内路由跳转（卡片为真实链接，中键 / Cmd+点击仍可开新标签） */
 function openGame(game: LocalGame) {
-  const { href } = router.resolve({ name: 'GameDetail', params: { id: game.id } })
-  window.open(href, '_blank', 'noopener,noreferrer')
+  void router.push({ name: 'GameDetail', params: { id: game.id } })
 }
 
-/** 随机开玩：从全部游戏中随机一款，新标签页打开 */
+/** 随机开玩：从全部游戏中随机一款 */
 function openRandomGame() {
   const game = localGames[Math.floor(Math.random() * localGames.length)]
   if (game) openGame(game)
