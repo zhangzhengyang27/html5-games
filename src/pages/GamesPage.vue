@@ -161,10 +161,11 @@ function openRandomGame() {
   if (game) openGame(game)
 }
 
-// ─── 核心精选横带：固定取「核心精选」分组前 4 款，不随筛选变化；搜索时收起 ───
-const featuredGames = computed<LocalGame[]>(() =>
-  searchKeyword.value ? [] : localGames.filter((g) => g.group === '核心精选').slice(0, 4)
-)
+// ─── 核心精选横带：仅「全部 + 无搜索词」时展示（切分类/搜索词会收起） ───
+const featuredGames = computed<LocalGame[]>(() => {
+  if (searchKeyword.value || filters.category !== 'all') return []
+  return localGames.filter((g) => g.group === '核心精选').slice(0, 4)
+})
 
 const heroRef = ref<InstanceType<typeof HallHero> | null>(null)
 
@@ -210,7 +211,7 @@ function clearFilters() {
 
 <template>
   <div class="games-page">
-    <!-- ─── 首屏区：欢迎语 + 主搜索 + 核心精选横带（搜索时自动收起精选） ─── -->
+    <!-- ─── 首屏区：欢迎语 + 主搜索 + 核心精选横带（搜索词或非全部分类时自动收起精选） ─── -->
     <HallHero
       ref="heroRef"
       v-model:search="filters.search"
