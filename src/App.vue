@@ -11,10 +11,10 @@ const hideHeader = computed(() => !!route.meta.hideHeader)
   <div id="app-root">
     <AppHeader v-if="!hideHeader" />
     <main id="main-content" class="main-content" :class="{ 'main-content--no-header': hideHeader }">
+      <!-- 不做路由过渡：Transition 的推进依赖 rAF，在按需出帧的环境（如内嵌面板）里
+           out-in 模式会把切换冻结在半路。同步 DOM 替换在任何环境下都是即时的。 -->
       <router-view v-slot="{ Component }">
-        <Transition name="page-fade" mode="out-in">
-          <component :is="Component" :key="route.path" />
-        </Transition>
+        <component :is="Component" :key="route.path" />
       </router-view>
     </main>
   </div>
@@ -37,22 +37,5 @@ const hideHeader = computed(() => !!route.meta.hideHeader)
 
 .main-content--no-header {
   padding-top: 0;
-}
-
-.page-fade-enter-active,
-.page-fade-leave-active {
-  transition:
-    opacity var(--duration-smooth) ease,
-    transform var(--duration-smooth) ease;
-}
-
-.page-fade-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.page-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
 }
 </style>

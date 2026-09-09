@@ -10,6 +10,7 @@ import { computed } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 import GameCover from '@/components/games/GameCover.vue'
 import { localGameCategoryMap } from '@/config/games'
+import { prefetchGame } from '@/games/registry'
 import type { LocalGame } from '@/config/games'
 
 const props = withDefaults(
@@ -44,6 +45,8 @@ const isFeatured = computed(() => props.game.group === '核心精选')
     :aria-label="`打开游戏：${game.title}`"
     @click="emit('open', game)"
     @keydown.enter="emit('open', game)"
+    @mouseenter="prefetchGame(game.id)"
+    @focusin="prefetchGame(game.id)"
   >
     <div class="game-card__preview">
       <GameCover class="game-card__cover" :game="game" />

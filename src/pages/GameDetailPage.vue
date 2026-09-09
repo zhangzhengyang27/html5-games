@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onErrorCaptured, ref, watchEffect } from 'vue'
-import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import ErrorFallback from '@/components/ErrorFallback.vue'
 import { localGamesMap } from '@/config/games'
+import { gameModules } from '@/games/registry'
 
 defineOptions({ name: 'GameDetailPage' })
 
@@ -14,11 +14,8 @@ const router = useRouter()
 /**
  * 游戏源码为静态 import（构建期代码分割）：
  * 每款游戏一个懒加载 chunk，无需浏览器端 SFC 编译器。
+ * chunk 映射与 hover 预取共用 src/games/registry.ts。
  */
-const gameModules = import.meta.glob('@/games/*.vue') as Record<
-  string,
-  () => Promise<{ default: Component }>
->
 
 const gameId = computed(() => route.params.id as string)
 const game = computed(() => localGamesMap.get(gameId.value))

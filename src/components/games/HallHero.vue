@@ -114,12 +114,18 @@ function clearSearch() {
 .hall-hero__glow {
   position: absolute;
   pointer-events: none;
-  width: 520px;
-  height: 320px;
-  top: -200px;
-  right: -60px;
-  filter: blur(70px);
-  background: radial-gradient(circle, rgb(var(--color-primary-rgb) / 0.16), transparent 70%);
+  width: 640px;
+  height: 440px;
+  top: -240px;
+  right: -130px;
+  /* 柔边直接由渐变色标承担，不用 filter: blur(70px)：
+     按需出帧的环境里每个合成帧都要为高斯模糊付绘制税 */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--color-primary-rgb) / 0.15),
+    rgb(var(--color-primary-rgb) / 0.05) 55%,
+    transparent 78%
+  );
 }
 
 .hall-hero__main {
