@@ -2,7 +2,7 @@
 
 > 80 款可直接游玩的 HTML5 小游戏合集 — 从 [html5-examples](../html5-examples) 平台的「游戏演示」模块独立拆分而来，解除 PC-only 限制，完整支持响应式布局与触屏操作。
 
-![技术栈](https://img.shields.io/badge/Vue-3.5-42b883) ![构建](https://img.shields.io/badge/Vite-5-646cff) ![语言](https://img.shields.io/badge/TypeScript-strict-3178c6) ![样式](https://img.shields.io/badge/Tailwind-v4-06b6d4) ![引擎](https://img.shields.io/badge/PixiJS-8-e60083)
+[![CI](https://github.com/zhangzhengyang27/html5-games/actions/workflows/ci.yml/badge.svg)](https://github.com/zhangzhengyang27/html5-games/actions/workflows/ci.yml) ![技术栈](https://img.shields.io/badge/Vue-3.5-42b883) ![构建](https://img.shields.io/badge/Vite-5-646cff) ![语言](https://img.shields.io/badge/TypeScript-strict-3178c6) ![样式](https://img.shields.io/badge/Tailwind-v4-06b6d4) ![引擎](https://img.shields.io/badge/PixiJS-8-e60083)
 
 ## 快速开始
 
