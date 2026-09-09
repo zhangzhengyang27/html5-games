@@ -7,7 +7,7 @@
   "engines": {
     "node": ">=22"
   },
-  "description": "H5 游戏厅 — 80 款可游玩的 HTML5 小游戏合集（响应式 + 触屏适配）",
+  "description": "H5 游戏厅 — 79 款可游玩的 HTML5 小游戏合集（响应式 + 触屏适配）",
   "scripts": {
     "dev": "vite --port 5556",
     "build": "vite build",

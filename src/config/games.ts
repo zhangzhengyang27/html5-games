@@ -89,18 +89,6 @@ export const localGames: LocalGame[] = [
     sortOrder: 0,
   },
   {
-    id: 'flappy-people-game',
-    category: 'action',
-    engine: 'game',
-    library: 'showcase',
-    title: 'Flappy People',
-    description: '点击起跳、穿越管道缝隙的经典 Flappy，含最高分记录与音效。',
-    tags: ['Canvas Test 整理'],
-    group: 'Canvas Test 整理',
-    difficulty: '',
-    sortOrder: 1,
-  },
-  {
     id: 'gobang',
     category: 'board',
     engine: 'game',

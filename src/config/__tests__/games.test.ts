@@ -3,12 +3,12 @@ import { localGames, localGameCategories, localGameCategoryMap } from '@/config/
 
 /**
  * 游戏元数据完整性测试。
- * 注意：总款数 80 与 README / index.html meta / package.json description 的文案联动，
+ * 注意：总款数 79 与 README / index.html meta / package.json description 的文案联动，
  * 调整游戏列表后需同步这三处文档，本测试即为防漂移哨兵。
  */
 describe('config/games 数据完整性', () => {
-  it('总数为 80（与 README/index.html/package.json 文案一致）', () => {
-    expect(localGames).toHaveLength(80)
+  it('总数为 79（与 README/index.html/package.json 文案一致）', () => {
+    expect(localGames).toHaveLength(79)
   })
 
   it('id 无重复', () => {

@@ -1,6 +1,6 @@
 # H5 游戏厅（html5-games）
 
-> 80 款可直接游玩的 HTML5 小游戏合集 — 从 [html5-examples](../html5-examples) 平台的「游戏演示」模块独立拆分而来，解除 PC-only 限制，完整支持响应式布局与触屏操作。
+> 79 款可直接游玩的 HTML5 小游戏合集 — 从 [html5-examples](../html5-examples) 平台的「游戏演示」模块独立拆分而来，解除 PC-only 限制，完整支持响应式布局与触屏操作。
 
 [![CI](https://github.com/zhangzhengyang27/html5-games/actions/workflows/ci.yml/badge.svg)](https://github.com/zhangzhengyang27/html5-games/actions/workflows/ci.yml) ![技术栈](https://img.shields.io/badge/Vue-3.5-42b883) ![构建](https://img.shields.io/badge/Vite-5-646cff) ![语言](https://img.shields.io/badge/TypeScript-strict-3178c6) ![样式](https://img.shields.io/badge/Tailwind-v4-06b6d4) ![引擎](https://img.shields.io/badge/PixiJS-8-e60083)
 
@@ -19,13 +19,13 @@ pnpm typecheck  # vue-tsc 类型检查
 pnpm test       # vitest 单元测试
 ```
 
-## 游戏目录（80 款）
+## 游戏目录（79 款）
 
 | 分类 | 数量 | 代表游戏 |
 |------|------|----------|
 | 益智 | 20 | 接水管 · 2048 · 俄罗斯方块 · 数独 · 推箱子 |
 | 棋牌 | 7 | 五子棋（人机 + 双人）· 翻转棋 · 黑白棋 |
-| 动作 | 26 | 飞机大战 · 无尽跑酷 · 坦克大战 · 是男人就下 100 层 · 太空侵略者 |
+| 动作 | 25 | 飞机大战 · 无尽跑酷 · 坦克大战 · 是男人就下 100 层 · 太空侵略者 |
 | 休闲 | 27 | 贪吃蛇 · 跳跳乐 · 极速飞车 · 打砖块 · 粒子烟花 |
 
 完整目录与实时筛选直接在游戏大厅浏览（`/games`），支持搜索 / 分类 / 排序深链。全部游戏支持键盘 + 鼠标 + 触屏三种输入（个别游戏触屏需虚拟按键），音效为 WebAudio 实时合成（零素材依赖，全局静音开关持久化）。
@@ -34,7 +34,7 @@ pnpm test       # vitest 单元测试
 
 ```text
 src/
-├── games/               # 80 款游戏 .vue（每款独立懒加载 chunk）
+├── games/               # 79 款游戏 .vue（每款独立懒加载 chunk）
 ├── pages/
 │   ├── GamesPage.vue    # 大厅：搜索防抖 / 分类筛选 / 随机排序 / URL 深链 / 键盘导航
 │   └── GameDetailPage.vue # 详情：import.meta.glob 静态映射，无运行时 SFC 编译器
