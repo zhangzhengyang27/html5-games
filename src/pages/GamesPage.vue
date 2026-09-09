@@ -8,23 +8,16 @@ import { localGames, localGameCategories, localGameCategoryMap } from '@/config/
 import type { GameCategory, LocalGame } from '@/config/games'
 import type { ListFilterState } from '@/types'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
-import SearchFilterBar from '@/components/layout/SearchFilterBar.vue'
 import CategoryChips from '@/components/common/CategoryChips.vue'
 import Pagination from '@/components/layout/Pagination.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
-import HeroSection from '@/components/games/HeroSection.vue'
+import HallHero from '@/components/games/HallHero.vue'
 import GameCard from '@/components/games/GameCard.vue'
 
 defineOptions({ name: 'GamesPage' })
 
 type CategoryOption = 'all' | GameCategory
 type SortOption = 'latest' | 'random'
-
-interface FilterOption {
-  id: string
-  name: string
-  count: number
-}
 
 interface GameFilters extends ListFilterState {
   search: string
@@ -40,18 +33,25 @@ const limit = 24
 const pageQuery = Number(route.query.page)
 const initialPage = Number.isFinite(pageQuery) && pageQuery >= 1 ? pageQuery : 1
 
-// ─── 侧边栏分类（按游戏类型统计，全部前端计算） ───────────────────────
-const categories = computed<FilterOption[]>(() =>
-  localGameCategories.map((cat) => ({
-    id: cat.id,
-    name: cat.name,
+// ─── 分类导航（带图标与计数，全部前端计算） ─────────────────────────────
+const categoryItems = computed(() => [
+  {
+    value: 'all' as const,
+    label: '全部',
+    count: localGames.length,
+    icon: 'ms:apps',
+  },
+  ...localGameCategories.map((cat) => ({
+    value: cat.id,
+    label: cat.name,
     count: localGames.filter((g) => g.category === cat.id).length,
-  }))
-)
+    icon: cat.icon,
+  })),
+])
 
-const sortOptions: { id: SortOption; name: string }[] = [
-  { id: 'latest', name: '默认' },
-  { id: 'random', name: '随机' },
+const sortOptions: { value: SortOption; label: string }[] = [
+  { value: 'latest', label: '默认' },
+  { value: 'random', label: '随机' },
 ]
 
 // ─── 列表筛选（search/category/sort + 300ms 防抖 + URL 同步） ───
@@ -101,6 +101,7 @@ const filteredGames = computed<LocalGame[]>(() => {
 })
 
 const total = computed(() => filteredGames.value.length)
+const searchKeyword = computed(() => debouncedFilters.value.search.trim())
 
 // CategoryChips 受控写法
 const sortKey = computed({
@@ -115,14 +116,6 @@ const categoryKey = computed({
     filters.category = v as CategoryOption
   },
 })
-const categoryChipItems = computed(() =>
-  displayCategories.value.map((c) => ({
-    value: c.id,
-    label: c.name,
-    accent: 'primary' as const,
-    count: c.count,
-  }))
-)
 
 const { page, totalPages, setPage } = usePagination({
   total,
@@ -134,8 +127,8 @@ const { page, totalPages, setPage } = usePagination({
 // URL 分页参数同步（page 走 history.replaceState，保持深链可分享）
 watch(
   () => route.query.page,
-  (pageQuery) => {
-    const parsed = Number(pageQuery)
+  (pageQ) => {
+    const parsed = Number(pageQ)
     if (Number.isFinite(parsed) && parsed >= 1 && parsed !== page.value) {
       page.value = parsed
     }
@@ -168,18 +161,17 @@ function openRandomGame() {
   if (game) openGame(game)
 }
 
-// ─── Hero 轮播池：当前筛选结果前 4 款（「Hero 即内容」，随筛选联动） ───
-const heroPool = computed<LocalGame[]>(() => filteredGames.value.slice(0, 4))
+// ─── 核心精选横带：固定取「核心精选」分组前 4 款，不随筛选变化；搜索时收起 ───
+const featuredGames = computed<LocalGame[]>(() =>
+  searchKeyword.value ? [] : localGames.filter((g) => g.group === '核心精选').slice(0, 4)
+)
 
-/** 搜索时用户意图是看列表，收起大图 Hero */
-const showHero = computed(() => heroPool.value.length > 0 && !debouncedFilters.value.search.trim())
-
-const filterBarRef = ref<InstanceType<typeof SearchFilterBar> | null>(null)
+const heroRef = ref<InstanceType<typeof HallHero> | null>(null)
 
 const { activeIndex: keyboardActiveIndex } = useListShortcuts<LocalGame>({
   items: games,
   onOpen: openGame,
-  searchRef: filterBarRef,
+  searchRef: heroRef,
 })
 
 // 筛选条件变化时重置到第 1 页
@@ -189,15 +181,12 @@ watch([() => filters.category, () => filters.sort, () => debouncedFilters.value.
   }
 })
 
-const displayCategories = computed<FilterOption[]>(() => [
-  { id: 'all', name: '全部类型', count: localGames.length },
-  ...categories.value,
-])
-
-/** 当前分类显示名（全部游戏区块标题的计数后缀） */
-const activeCategoryName = computed(() =>
-  filters.category === 'all' ? '全部分类' : (localGameCategoryMap.get(filters.category)?.name ?? '')
-)
+/** 结果区标题：搜索时显示搜索结果，否则显示当前分类名 */
+const resultTitle = computed(() => {
+  if (searchKeyword.value) return '搜索结果'
+  if (filters.category === 'all') return '全部游戏'
+  return localGameCategoryMap.get(filters.category)?.name ?? '全部游戏'
+})
 
 function handlePageChange(targetPage: number) {
   setPage(targetPage)
@@ -221,49 +210,40 @@ function clearFilters() {
 
 <template>
   <div class="games-page">
-    <!-- ─── 门户 Hero：精选轮播大图（搜索时收起） ─── -->
-    <HeroSection v-if="showHero" :games="heroPool" @open="openGame" @random="openRandomGame" />
-
-    <!-- ─── 筛选工具栏 ─── -->
-    <SearchFilterBar
-      ref="filterBarRef"
+    <!-- ─── 首屏区：欢迎语 + 主搜索 + 核心精选横带（搜索时自动收起精选） ─── -->
+    <HallHero
+      ref="heroRef"
       v-model:search="filters.search"
-      class="games-page__toolbar"
-      placeholder="搜索游戏、标签..."
-      @clear="filters.search = ''"
-    >
-      <template #left>
-        <span class="sort-label">排序</span>
-        <CategoryChips
-          v-model="sortKey"
-          :items="
-            sortOptions.map((opt) => ({
-              value: opt.id,
-              label: opt.name,
-              accent: 'primary' as const,
-            }))
-          "
-          size="sm"
-        />
-      </template>
+      :featured="featuredGames"
+      :total="localGames.length"
+      @open="openGame"
+      @random="openRandomGame"
+    />
 
-      <template #center>
-        <CategoryChips v-model="categoryKey" :items="categoryChipItems" size="sm" />
-      </template>
-    </SearchFilterBar>
+    <!-- ─── 分类导航 ─── -->
+    <nav class="games-page__cats" aria-label="游戏分类">
+      <CategoryChips v-model="categoryKey" :items="categoryItems" aria-label="按分类筛选" />
+    </nav>
 
-    <!-- ─── 全部游戏（分类筛选由工具栏 chips 承担） ─── -->
-    <section class="games-page__all" aria-label="全部游戏">
-      <header class="section-head">
-        <h2 class="section-head__title">全部游戏</h2>
-        <span class="section-head__meta">{{ total }} 款 · {{ activeCategoryName }}</span>
+    <!-- ─── 游戏结果区 ─── -->
+    <section class="games-page__all" aria-label="游戏列表">
+      <header class="result-head">
+        <h2 class="result-head__title">{{ resultTitle }}</h2>
+        <span class="result-head__count">{{ total }} 款</span>
+        <div class="result-head__spacer"></div>
+        <div class="result-head__sort">
+          <span class="result-head__sort-label">排序</span>
+          <CategoryChips v-model="sortKey" :items="sortOptions" size="sm" />
+        </div>
       </header>
 
       <!-- 空态 -->
       <div v-if="games.length === 0" class="games-page__empty">
         <AppIcon icon="ms:search_off" :size="36" />
         <h3 class="games-page__empty-title">没有找到匹配的游戏</h3>
-        <p class="games-page__empty-desc">换个关键词试试，或清除筛选条件浏览全部游戏。</p>
+        <p class="games-page__empty-desc">
+          「{{ searchKeyword }}」没有命中结果，换个关键词试试，或清除筛选浏览全部游戏。
+        </p>
         <button type="button" class="games-page__empty-reset" @click="clearFilters">
           清除筛选
         </button>
@@ -298,58 +278,100 @@ function clearFilters() {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   padding: var(--space-8) var(--page-padding-x) var(--space-10);
 }
 
-/* ─── 布局 ─── */
-.games-page__toolbar {
+/* ─── 分类导航 ─── */
+.games-page__cats {
   margin-bottom: var(--space-5);
 }
 
-/* ─── 区块标题（mono 小标签风） ─── */
-.section-head {
+/* ─── 结果区标题行 ─── */
+.result-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
-.section-head__title {
+.result-head__title {
+  margin: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(var(--color-text-rgb) / 0.9);
+  letter-spacing: -0.01em;
+  color: rgb(var(--color-text-rgb));
 }
 
-.section-head__title::before {
+.result-head__title::before {
   content: '';
-  width: 14px;
-  height: 3px;
+  width: 4px;
+  height: 16px;
   border-radius: 999px;
   background: rgb(var(--color-primary-rgb));
   box-shadow: 0 0 8px rgb(var(--color-primary-rgb) / 0.5);
 }
 
-.section-head__meta {
+.result-head__count {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  color: rgb(var(--color-text-secondary-rgb) / 0.6);
+  font-size: 0.75rem;
+  color: rgb(var(--color-text-secondary-rgb) / 0.65);
 }
 
-/* ─── 全部游戏网格（紧凑密度：图即卡，一行可见更多） ─── */
+.result-head__spacer {
+  flex: 1;
+}
+
+.result-head__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.result-head__sort-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-secondary-rgb) / 0.7);
+}
+
+/* ─── 游戏网格：固定列数阶（替代 auto-fill 裸值） ─── */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+@media (max-width: 1279px) {
+  .games-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .games-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap-compact);
+  }
+}
+
+@media (max-width: 479px) {
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ─── 空态 ─── */
@@ -397,28 +419,15 @@ function clearFilters() {
   border-color: rgb(var(--color-primary-rgb) / 0.55);
 }
 
-/* ─── Sort label inside SearchFilterBar ─── */
-.sort-label {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgb(var(--color-text-secondary-rgb) / 0.7);
-  margin-right: var(--space-1);
-}
-
-/* ─── Responsive：窄屏网格更紧凑 ─── */
+/* ─── 响应式 ─── */
 @media (max-width: 767px) {
   .games-page {
     padding: var(--space-5) var(--space-4) var(--space-8);
   }
 
-  .games-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
+  .result-head {
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 }
 </style>
