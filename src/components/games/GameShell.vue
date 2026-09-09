@@ -119,9 +119,11 @@ function onPause() {
       <div class="gshell__stagewrap">
         <div class="gshell__stage">
           <slot />
-          <div class="gshell__overlay">
-            <slot name="overlay" />
-          </div>
+        </div>
+        <!-- 浮层置于舞台之外：舞台按 ratio 缩放后可能很扁（横版手游），
+             浮层放 wrap 层可避免被 stage 的 overflow:hidden 裁切 -->
+        <div class="gshell__overlay">
+          <slot name="overlay" />
         </div>
       </div>
 
@@ -305,9 +307,11 @@ function onPause() {
   pointer-events: none;
 }
 
-/* ─── 信息栏 ─── */
+/* ─── 信息栏（高度随内容，不拉伸成空盒子） ─── */
 .gshell__info {
+  align-self: flex-start;
   width: 260px;
+  max-height: 100%;
   flex-shrink: 0;
   overflow-y: auto;
   padding: var(--space-5);
@@ -329,7 +333,7 @@ function onPause() {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-4) var(--space-6) calc(var(--space-4) + var(--safe-bottom));
   flex-shrink: 0;
   color: rgb(var(--color-text-secondary-rgb));
   font-size: 0.8125rem;
@@ -349,8 +353,20 @@ function onPause() {
     padding: var(--space-3) var(--space-4) var(--space-3) 64px;
   }
 
+  /* HUD 独占第二行且保持单行，内容过多时横向滑动而非折成三行 */
   .gshell__hud {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0; /* 覆盖桌面端 auto，避免横滑起点被推到右侧、首个 chip 被裁 */
+    justify-content: flex-start; /* 覆盖桌面端 flex-end，溢出时首项不被顶出左边界 */
+    flex-wrap: nowrap;
     gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .gshell__hud::-webkit-scrollbar {
+    display: none;
   }
 
   .gshell__body {
@@ -364,6 +380,7 @@ function onPause() {
   }
 
   .gshell__info {
+    align-self: stretch;
     width: 100%;
     max-height: 42vh;
     padding: 0;
@@ -427,10 +444,11 @@ function onPause() {
 .gshell .gs-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   font-size: 0.8125rem;
+  white-space: nowrap;
   color: rgb(var(--color-text-secondary-rgb));
   background: rgb(var(--color-text-rgb) / 0.05);
   border: 1px solid rgb(var(--color-border-glass-rgb) / 0.16);
@@ -444,7 +462,7 @@ function onPause() {
   color: var(--gaccent);
 }
 .gshell .gs-chip--life b {
-  color: #f87171;
+  color: rgb(var(--color-error-rgb));
   letter-spacing: 1px;
 }
 .gshell .gs-chip--combo {
@@ -519,10 +537,12 @@ function onPause() {
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-8) var(--space-10);
+  padding: clamp(var(--space-5), 4cqw, var(--space-8)) clamp(var(--space-5), 5cqw, var(--space-10));
   text-align: center;
-  max-width: 90%;
-  background: rgb(var(--color-surface-rgb) / 0.72);
+  width: min(420px, 92%);
+  max-height: 94%;
+  overflow-y: auto;
+  background: rgb(var(--color-surface-rgb) / 0.82);
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   border: 1px solid rgb(var(--color-border-glass-rgb) / 0.18);
@@ -530,19 +550,19 @@ function onPause() {
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
 }
 .gshell .gs-emoji {
-  font-size: 3rem;
+  font-size: clamp(2rem, 6cqh, 3rem);
 }
 .gshell .gs-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.75rem;
+  font-size: clamp(1.25rem, 4cqh, 1.75rem);
   font-weight: 700;
 }
 .gshell .gs-title--win {
-  color: #34d399;
+  color: rgb(var(--color-success-rgb));
 }
 .gshell .gs-title--lose {
-  color: #f87171;
+  color: rgb(var(--color-error-rgb));
 }
 .gshell .gs-sub {
   margin: 0;
@@ -559,11 +579,11 @@ function onPause() {
 }
 .gshell .gs-btn {
   margin-top: var(--space-2);
-  padding: 10px 26px;
+  padding: 10px var(--space-6);
   border-radius: 999px;
   border: none;
   background: var(--gaccent);
-  color: #0b0b12;
+  color: rgb(var(--color-on-accent-rgb));
   font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
