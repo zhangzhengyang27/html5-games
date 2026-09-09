@@ -27,6 +27,7 @@
   --color-border-glass: rgb(var(--color-border-glass-rgb) / var(--color-border-glass-alpha, 1));
   --color-text: rgb(var(--color-text-rgb));
   --color-text-secondary: rgb(var(--color-text-secondary-rgb));
+  --color-on-accent: rgb(var(--color-on-accent-rgb));
   --color-success: rgb(var(--color-success-rgb));
   --color-error: rgb(var(--color-error-rgb));
   --color-warning: rgb(var(--color-warning-rgb));
@@ -92,6 +93,8 @@
     --color-border-glass-alpha: 0.08;
     --color-text-rgb: 247 248 248;
     --color-text-secondary-rgb: 208 214 224;
+    /* 彩色强调按钮/底色之上的近黑文字 */
+    --color-on-accent-rgb: 12 12 18;
     --color-success-rgb: 39 166 68;
     --color-error-rgb: 229 72 77;
     --color-warning-rgb: 245 165 36;
@@ -132,6 +135,11 @@
     /* 布局令牌（侧栏宽度 + 页面 padding） */
     --header-height: 4rem; /* AppHeader 固定高度 64px */
     --page-padding-x: 2.5rem; /* 桌面端页面左右 padding 40px */
+    --page-max-width: 80rem; /* 版心最大宽度 1280px */
+    --grid-gap: 1rem; /* 游戏网格间距 16px（=space-4，4px 阶） */
+    --grid-gap-compact: 0.75rem; /* 窄屏网格间距 12px（=space-3） */
+    --radius-card: 0.75rem; /* 卡片统一圆角 12px（=radius-xl） */
+    --safe-bottom: env(safe-area-inset-bottom, 0px); /* 刘海屏底部安全区 */
 
     /* 阴影层级令牌 — Linear 暗面靠亮度阶差，阴影保持克制 */
     --shadow-xs: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.06);

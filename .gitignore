@@ -6,3 +6,8 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+# 临时回归与开发痕迹
+.regression/
+.playwright-mcp/
+.archive/
