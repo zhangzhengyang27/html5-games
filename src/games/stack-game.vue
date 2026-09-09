@@ -142,7 +142,7 @@ function gameOver() {
 
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'idle') fullReset()
+  fullReset()
   status.value = 'running'
   lastTs = 0
   play('start')

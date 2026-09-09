@@ -125,7 +125,7 @@ function buildTurnOrder() {
 
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'won' || status.value === 'idle') fullReset()
+  fullReset()
   status.value = 'running'
   play('start')
   nextTurn()

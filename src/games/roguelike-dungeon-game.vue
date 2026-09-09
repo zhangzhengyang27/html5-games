@@ -206,7 +206,7 @@ function nextFloor() {
 /* ─── 游戏流程 ─── */
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'won' || status.value === 'idle') fullReset()
+  fullReset()
   status.value = 'running'
   lastTs = 0
   play('start')

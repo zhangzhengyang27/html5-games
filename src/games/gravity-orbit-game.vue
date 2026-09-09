@@ -97,12 +97,10 @@ function loadLevel(n) {
 /* ─── 流程 ─── */
 function start() {
   unlock()
-  if (status.value === 'over' || status.value === 'won' || status.value === 'idle') {
-    level.value = 1
-    totalLaunches.value = 0
-    newRecord.value = false
-    loadLevel(1)
-  }
+  level.value = 1
+  totalLaunches.value = 0
+  newRecord.value = false
+  loadLevel(1)
   launches.value = 0
   status.value = 'running'
   lastTs = 0
