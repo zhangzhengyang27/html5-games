@@ -128,6 +128,13 @@ function onPause() {
       </div>
 
       <aside v-if="hasInfo" class="gshell__info" :class="{ 'is-open': infoOpen }">
+        <!-- 桌面常驻信息栏头行（窄屏隐藏，由下方 toggle 承担标题） -->
+        <header class="gshell__info-head">
+          <span class="gshell__info-head-dot" aria-hidden="true"></span>
+          <AppIcon icon="ms:info" :size="14" />
+          <span>玩法说明</span>
+          <span class="gshell__info-head-rule" aria-hidden="true"></span>
+        </header>
         <button
           class="gshell__info-toggle"
           type="button"
@@ -307,17 +314,64 @@ function onPause() {
   pointer-events: none;
 }
 
-/* ─── 信息栏（高度随内容，不拉伸成空盒子） ─── */
+/* ─── 信息栏（桌面常驻玻璃卡：头行 + 内容滚动区） ─── */
 .gshell__info {
+  display: flex;
+  flex-direction: column;
   align-self: flex-start;
   width: 260px;
   max-height: 100%;
   flex-shrink: 0;
-  overflow-y: auto;
-  padding: var(--space-5);
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  background: rgb(var(--color-text-rgb) / 0.025);
+  background: rgb(var(--color-surface-bright-rgb) / 0.42);
   border: 1px solid rgb(var(--color-border-glass-rgb) / 0.16);
+}
+
+/* 头行：mono 标签 + 强调色圆点 + 分隔线，窄屏隐藏 */
+.gshell__info-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid rgb(var(--color-border-glass-rgb) / 0.12);
+  background: rgb(var(--color-text-rgb) / 0.03);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-secondary-rgb) / 0.78);
+}
+
+.gshell__info-head :deep(.material-symbols-outlined) {
+  font-size: 15px;
+  color: var(--gaccent);
+}
+
+.gshell__info-head-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gaccent);
+  box-shadow: 0 0 8px var(--gaccent);
+}
+
+.gshell__info-head-rule {
+  flex: 1;
+  height: 1px;
+  background: rgb(var(--color-border-glass-rgb) / 0.1);
+}
+
+/* 内容滚动区：超高内容（如多段攻略）独立滚动，头行保持可见 */
+.gshell__info-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
 /* 窄屏折叠开关：桌面隐藏，仅 <1024px 显示 */
@@ -386,10 +440,15 @@ function onPause() {
     padding: 0;
   }
 
+  .gshell__info-head {
+    display: none;
+  }
+
   .gshell__info-toggle {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    flex-shrink: 0;
     width: 100%;
     min-height: 44px;
     padding: var(--space-2) var(--space-4);
@@ -414,6 +473,8 @@ function onPause() {
 
   .gshell__info.is-open .gshell__info-body {
     display: block;
+    max-height: calc(42vh - 44px);
+    overflow-y: auto;
   }
 
   .gshell__foot {
