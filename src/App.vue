@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 
 const route = useRoute()
+const router = useRouter()
 const hideHeader = computed(() => !!route.meta.hideHeader)
+
+// 启动屏（index.html 内联）：首个路由组件就绪后移除；超时兜底防止卡死不退场
+onMounted(() => {
+  const remove = () => document.getElementById('boot-splash')?.remove()
+  router.isReady().then(remove).catch(remove)
+  setTimeout(remove, 8000)
+})
 </script>
 
 <template>

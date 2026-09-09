@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onErrorCaptured, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, defineComponent, h, onErrorCaptured, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import ErrorFallback from '@/components/ErrorFallback.vue'
@@ -10,6 +10,16 @@ defineOptions({ name: 'GameDetailPage' })
 
 const route = useRoute()
 const router = useRouter()
+
+/** 游戏 chunk 加载中的占位（与 game-stage__placeholder 样式一致） */
+const GameLoading = defineComponent({
+  name: 'GameLoading',
+  render: () =>
+    h('div', { class: 'game-stage__placeholder' }, [
+      h('div', { class: 'game-stage__spinner' }),
+      h('span', '正在加载游戏...'),
+    ]),
+})
 
 /**
  * 游戏源码为静态 import（构建期代码分割）：
@@ -27,7 +37,10 @@ const remountKey = ref(0)
 
 const GameComp = computed(() => {
   const load = gameModules[`/src/games/${gameId.value}.vue`]
-  if (!load) return null
+  if (!load) {
+    loadError.value = `游戏模块 ${gameId.value} 缺失`
+    return null
+  }
   return defineAsyncComponent({
     loader: async () => {
       try {
@@ -39,7 +52,8 @@ const GameComp = computed(() => {
         throw err
       }
     },
-    delay: 120,
+    loadingComponent: GameLoading,
+    delay: 100,
   })
 })
 
