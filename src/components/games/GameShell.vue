@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, useSlots } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
+import { useGameBgm } from '@/composables/useGameBgm'
 
 /**
  * GameShell — 统一的游戏舞台外壳。
@@ -48,7 +49,36 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-const { muted, toggleMute } = useGameAudio()
+const { muted, toggleMute, unlock } = useGameAudio()
+const bgm = useGameBgm()
+const { enabled: bgmEnabled } = bgm
+
+/** 背景音：首次用户手势后启动（规避自动播放策略），卸载即停；静音/暂停时哑音或压低。 */
+function onFirstGesture(): void {
+  unlock()
+  bgm.start(props.title)
+  bgm.applyConditions(muted.value, props.paused)
+  window.removeEventListener('pointerdown', onFirstGesture)
+  window.removeEventListener('keydown', onFirstGesture)
+}
+onMounted(() => {
+  window.addEventListener('pointerdown', onFirstGesture)
+  window.addEventListener('keydown', onFirstGesture)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', onFirstGesture)
+  window.removeEventListener('keydown', onFirstGesture)
+  bgm.stop()
+})
+watch([muted, () => props.paused], ([m, p]) => bgm.applyConditions(m, p))
+
+function toggleBgm(): void {
+  bgm.toggle()
+  if (bgmEnabled.value) {
+    bgm.start(props.title) // 点击本身即用户手势，可直接启动
+    bgm.applyConditions(muted.value, props.paused)
+  }
+}
 
 const hasInfo = computed(() => props.showInfo && !!slots.info)
 const accentStyle = computed(() => ({
@@ -84,6 +114,15 @@ function onPause() {
 
       <div class="gshell__ctrls">
         <slot name="actions" />
+        <button
+          class="gshell__btn"
+          type="button"
+          :title="bgmEnabled ? '关闭背景音' : '开启背景音'"
+          :aria-pressed="bgmEnabled"
+          @click="toggleBgm"
+        >
+          <AppIcon :icon="bgmEnabled ? 'ms:music_note' : 'ms:music_off'" :size="18" />
+        </button>
         <button
           class="gshell__btn"
           type="button"

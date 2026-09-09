@@ -50,6 +50,11 @@ function ensureCtx(): AudioContext | null {
   return ctx
 }
 
+/** 供背景音等其它音频模块复用同一单例 AudioContext（首次调用需处于用户手势内）。 */
+export function ensureAudioContext(): AudioContext | null {
+  return ensureCtx()
+}
+
 interface ToneOptions {
   freq: number
   dur: number
