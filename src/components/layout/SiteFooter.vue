@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * SiteFooter — 简化页脚（版权 + 项目链接）
+ * SiteFooter — 页脚（品牌 + 动态简介 + 版权）
+ * v2：游戏数量由本地配置动态驱动，移除占位外链。
  */
 import AppIcon from '@/components/common/AppIcon.vue'
+import { localGames } from '@/config/games'
 
 defineProps<{
   description?: string
@@ -24,20 +26,11 @@ const currentYear = new Date().getFullYear()
       <p class="site-footer__desc">
         {{
           description ??
-          '19 款可直接游玩的 HTML5 小游戏合集，涵盖益智、棋牌、动作与休闲，支持桌面与移动触屏。'
+          `${localGames.length} 款可直接游玩的 HTML5 小游戏合集，涵盖益智、棋牌、动作与休闲，支持桌面与移动触屏。`
         }}
       </p>
 
       <div class="site-footer__meta">
-        <a
-          class="site-footer__link"
-          href="https://github.com"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </a>
-        <span class="site-footer__sep" aria-hidden="true">·</span>
         <span>© {{ currentYear }} H5 Games</span>
       </div>
     </div>
@@ -46,7 +39,7 @@ const currentYear = new Date().getFullYear()
 
 <style scoped>
 .site-footer {
-  margin-top: auto;
+  margin-top: var(--space-8);
   border-top: 1px solid rgb(var(--color-border-glass-rgb) / 0.1);
   background: rgb(var(--color-surface-rgb) / 0.6);
 }
@@ -56,9 +49,10 @@ const currentYear = new Date().getFullYear()
   align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-  max-width: 1280px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: var(--space-5) var(--page-padding-x);
+  padding: var(--space-5) var(--page-padding-x)
+    calc(var(--space-5) + var(--safe-bottom));
 }
 
 .site-footer__brand {
@@ -103,29 +97,13 @@ const currentYear = new Date().getFullYear()
   color: rgb(var(--color-text-secondary-rgb));
 }
 
-.site-footer__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: rgb(var(--color-text-secondary-rgb));
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.site-footer__link:hover {
-  color: rgb(var(--color-primary-rgb));
-}
-
-.site-footer__sep {
-  opacity: 0.5;
-}
-
 @media (max-width: 768px) {
   .site-footer__inner {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
-    padding: var(--space-5) var(--space-4);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
   }
 }
 </style>

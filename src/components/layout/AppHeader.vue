@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /**
- * AppHeader — 64px 简化顶栏（Logo + 站名 + GitHub 占位）
+ * AppHeader — 64px 顶栏（Logo + 站名 + 游戏总数）
  * 固定定位，半透明 surface + backdrop-blur，全站统一外壳。
+ * v2：计数由本地配置动态驱动，移除占位外链。
  */
 import AppIcon from '@/components/common/AppIcon.vue'
+import { localGames } from '@/config/games'
 
 defineOptions({ name: 'AppHeader' })
 </script>
@@ -18,20 +20,7 @@ defineOptions({ name: 'AppHeader' })
         <span class="app-header__title">H5 游戏厅</span>
       </RouterLink>
 
-      <span class="app-header__count" aria-hidden="true">19 GAMES</span>
-
-      <nav class="app-header__nav" aria-label="站外链接">
-        <a
-          class="app-header__link"
-          href="https://github.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub 仓库（占位）"
-        >
-          <AppIcon icon="ms:code" :size="18" />
-          <span class="app-header__link-text">GitHub</span>
-        </a>
-      </nav>
+      <span class="app-header__count" aria-hidden="true">{{ localGames.length }} GAMES</span>
     </div>
   </header>
 </template>
@@ -54,7 +43,7 @@ defineOptions({ name: 'AppHeader' })
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  max-width: 1280px;
+  max-width: var(--page-max-width);
   height: 100%;
   margin: 0 auto;
   padding: 0 var(--page-padding-x);
@@ -97,45 +86,15 @@ defineOptions({ name: 'AppHeader' })
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgb(var(--color-text-secondary-rgb) / 0.65);
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid rgb(var(--color-border-glass-rgb) / 0.16);
   white-space: nowrap;
 }
 
-.app-header__nav {
-  display: flex;
-  align-items: center;
-}
-
-.app-header__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--radius);
-  color: rgb(var(--color-text-secondary-rgb));
-  text-decoration: none;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background var(--duration-fast) var(--ease-out);
-}
-
-.app-header__link:hover {
-  color: rgb(var(--color-primary-rgb));
-  background: rgb(var(--color-primary-rgb) / 0.08);
-}
-
 @media (max-width: 640px) {
   .app-header__inner {
     padding: 0 var(--space-4);
-  }
-
-  .app-header__count {
-    display: none;
   }
 }
 </style>
