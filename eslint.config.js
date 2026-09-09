@@ -6,7 +6,7 @@ import globals from 'globals'
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'node_modules', '*.d.ts', 'public/**'],
+    ignores: ['dist', 'node_modules', '*.d.ts', 'public/**', '.archive/**'],
   },
 
   // 全局 TS parser 配置：显式指定 tsconfigRootDir
