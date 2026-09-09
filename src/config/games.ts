@@ -24,7 +24,7 @@ export interface LocalGame {
   title: string
   description: string
   tags: string[]
-  /** 来源分组：核心精选 / Canvas Test 整理 / 专题灵感 */
+  /** 来源分组：核心精选 / GitHub 示例集成 / Canvas Test 整理 / PixiJS 精选 / 专题灵感（批次后缀已合并，历史批次见 git log 与 docs/plans） */
   group: string
   difficulty: string
   sortOrder: number
@@ -316,7 +316,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典扫雷：翻开无雷格、数字推理定位地雷，支持插旗标记、首击安全与一键展开，三档难度。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例填充',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 19,
   },
@@ -329,7 +329,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Reversi 黑白棋：夹住对方棋子即可翻转，支持双人对战与权重启发式 AI，比拼最大胜差。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例填充',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 20,
   },
@@ -342,7 +342,7 @@ export const localGames: LocalGame[] = [
     description:
       '限时敲地鼠：普通 +1、金鼠 +5、炸弹 -3，连击加成随剩余时间加速，冲击最高分。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例填充',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 21,
   },
@@ -355,7 +355,7 @@ export const localGames: LocalGame[] = [
     description:
       '翻开卡牌配对消除：4×4 / 4×6 两档棋盘，比拼最少步数与用时，考验记忆力。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例填充',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 22,
   },
@@ -630,7 +630,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Sokoban 推箱子：网格中将箱子推到目标点，支持撤销/重置，8 关递进，比拼最少步数。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 43,
   },
@@ -643,7 +643,7 @@ export const localGames: LocalGame[] = [
     description:
       '9×9 经典数独：三档难度（简单/中等/困难），实时冲突高亮，提示功能，比拼用时与步数。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 44,
   },
@@ -656,7 +656,7 @@ export const localGames: LocalGame[] = [
     description:
       '三消宝石：交换相邻宝石消除，4连条纹宝石/5连彩虹宝石特殊效果，级联连击加分，5 关目标分数挑战。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 45,
   },
@@ -669,7 +669,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典连连看：配对相同图案，≤2 拐点折线连接消除，8×10 棋盘 40 对，180 秒限时，提示与重排功能。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 46,
   },
@@ -682,7 +682,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典滑块拼图：曹操(2×2)、关羽(2×1)、四将(1×2)、四卒(1×1)，3 种布局，将曹操移出底部出口即获胜。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 47,
   },
@@ -695,7 +695,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Pac-Man：28×31 迷宫吃豆，4 幽灵各有独立 AI（追逐/预判/反射/远追近逃），能量豆反击，3 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 48,
   },
@@ -708,7 +708,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Bomberman：网格放炸弹十字爆炸，4 种道具（火力/炸弹/速度/穿墙），消灭敌人找出口，5 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 49,
   },
@@ -721,7 +721,7 @@ export const localGames: LocalGame[] = [
     description:
       '滑动切水果：6 种水果抛物线抛出，刀光拖尾切割，连击加分，避开炸弹，稀有金果慢动作，3 条命挑战。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 50,
   },
@@ -734,7 +734,7 @@ export const localGames: LocalGame[] = [
     description:
       '愤怒的小鸟风格：拖拽弹弓发射小鸟，物理撞击破坏木块/冰块结构，3 种鸟（红/蓝分裂/黄冲刺），3 关三星评价。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 51,
   },
@@ -747,7 +747,7 @@ export const localGames: LocalGame[] = [
     description:
       '弹幕闪避生存：4 阶段递进弹幕（环形/追踪/扇形/混合），鼠标或WASD移动，小判定点，撑过 20 秒即获胜。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 52,
   },
@@ -760,7 +760,7 @@ export const localGames: LocalGame[] = [
     description:
       'Chrome 小恐龙跑酷：可变高度跳跃/下蹲躲避仙人掌和翼龙，昼夜切换，速度递增，冲击最远距离。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 53,
   },
@@ -773,7 +773,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典泡泡龙：六边形网格发射彩球，三消同色消除+悬空掉落，墙壁反弹瞄准，天花板下降，3 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 54,
   },
@@ -786,7 +786,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典弹珠台：左右挡板弹球，4 个 bumpers 弹力柱+3 盏目标灯，空格蓄力发射，3 球制冲击最高分。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 55,
   },
@@ -799,7 +799,7 @@ export const localGames: LocalGame[] = [
     description:
       '微信跳一跳：按住蓄力松开跳跃，2.5D 等距视角平台，精准落点连击翻倍，音乐盒/魔方特殊平台加分。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 56,
   },
@@ -812,7 +812,7 @@ export const localGames: LocalGame[] = [
     description:
       'Suika Game：掉落水果，相同碰撞合并升级（樱桃→西瓜共11级），圆形物理模拟，不越线冲击最高分。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 57,
   },
@@ -825,7 +825,7 @@ export const localGames: LocalGame[] = [
     description:
       '钢琴块：4 轨道黑块下落，点击对应轨道（鼠标或D/F/J/K），速度递增，踩白块或漏过即结束。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 58,
   },
@@ -838,7 +838,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Zuma：青蛙炮台发射彩球到滚动链条，三消消除+连锁，炸弹球/倒退球道具，阻止链条进洞，3 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 59,
   },
@@ -851,7 +851,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典黄金矿工：摆动钩子抓取金块/宝石/骨头，重量影响收回速度，60秒限时达标，关卡间商店购道具，5 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 60,
   },
@@ -864,7 +864,7 @@ export const localGames: LocalGame[] = [
     description:
       'Air Hockey：鼠标控制底部拍子 vs AI，圆形碰撞物理+摩擦力，击球传递挥动速度，先得 7 分获胜。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 61,
   },
@@ -877,7 +877,7 @@ export const localGames: LocalGame[] = [
     description:
       '云基础设施主题塔防：放置 CDN/防火墙/负载均衡/WAF 四种节点，抵御 10 波 DDoS 攻击流量，建造升级出售。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第二批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 62,
   },
@@ -891,7 +891,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Picross 数织：根据行/列数字提示填充网格完成图案，左键填色右键标记 X，5x5/10x10 三关递进，比拼用时。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 63,
   },
@@ -904,7 +904,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Lights Out：5x5 网格点击切换自身及上下左右四格亮灭，从全灭随机生成可解关卡，三档难度，全部熄灭即过关。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 64,
   },
@@ -917,7 +917,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 15-Puzzle：点击与空格相邻的数字滑动归位，从已解状态随机合法移动打乱保证可解，支持 3x3/4x4/5x5，比拼步数与用时。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 65,
   },
@@ -930,7 +930,7 @@ export const localGames: LocalGame[] = [
     description:
       'Wordle 猜单词：6 次机会猜 5 字母英文单词，绿色=位置正确、黄色=存在但位置错、灰色=不存在，48 词词库随机出题，物理+虚拟键盘双输入。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 66,
   },
@@ -943,7 +943,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 1A2B：8 次机会猜 4 位不重复数字（首位非 0），A=数字和位置都对、B=数字对但位置错，历史猜测列表+用时统计，比拼最少次数。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 67,
   },
@@ -956,7 +956,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Tic-Tac-Toe：3x3 棋盘轮流落子，三子连线获胜，支持双人对战与人机对战（简单随机 / 困难 minimax 不可击败），累计比分持久化。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 68,
   },
@@ -969,7 +969,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典 Simon Says：4 色按钮各配不同音高，系统播放递增的亮灯序列后玩家按序点击复现，每轮序列 +1 且速度渐快，错误即结束。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 69,
   },
@@ -982,7 +982,7 @@ export const localGames: LocalGame[] = [
     description:
       '英文打字练习：60 词库单词从顶部随机下落，键盘输入后回车/空格消除，已输入字母实时高亮，落底扣命（3 条），得分=词长×10+连击加成。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 70,
   },
@@ -995,7 +995,7 @@ export const localGames: LocalGame[] = [
     description:
       '休闲钓鱼：空格/点击抛钩，下沉中 ←→ 或鼠标控制鱼钩左右，碰鱼自动收线（重量影响速度），6 种鱼各有分值与概率，60 秒/关达标过关共 3 关。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 71,
   },
@@ -1008,7 +1008,7 @@ export const localGames: LocalGame[] = [
     description:
       '烹饪休闲：食材从左右两侧横移，时机合适时空格/点击放下，必须按配方顺序（底→生菜→番茄→芝士→肉饼→顶）堆叠，放错或漏接扣命，3 关递进。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 72,
   },
@@ -1021,7 +1021,7 @@ export const localGames: LocalGame[] = [
     description:
       '环保休闲：22 种垃圾（emoji）出现在中央，点击 4 色垃圾桶（蓝可回收/红有害/绿厨余/灰其他）或按 1-4 键分类，分对 +10 错 -5 并显示正确答案，60 秒限时。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 73,
   },
@@ -1034,7 +1034,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典接物：底部篮子（←→ 或鼠标/触摸移动）接从顶部落下的金币(+10)/钱袋(+50)/宝石(+100)，避开炸弹(-1命)，时钟(+5秒)道具，60 秒限时下落速度递增，3 条命。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 74,
   },
@@ -1047,7 +1047,7 @@ export const localGames: LocalGame[] = [
     description:
       'Tower Stack：方块左右来回移动，点击/空格放下与下层对齐堆叠，超出部分被削掉、下一块宽度变为重叠宽度，完美对齐额外 +5 分，堆得越高速度越快。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 75,
   },
@@ -1060,7 +1060,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典跳房子：格子从顶部滚下，到达命中线时点击左/右半屏跳上对应格，单格任意点击有效、双格需左右对应，错过时机即失败，速度递增连击加分。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 76,
   },
@@ -1073,7 +1073,7 @@ export const localGames: LocalGame[] = [
     description:
       '纵向攀爬动作：忍者贴墙自动爬升，点击/空格跳到对面墙，避开墙上随机生成的尖刺，跳跃途中可收集金币 +50，爬升高度即得分，速度递增。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 77,
   },
@@ -1086,7 +1086,7 @@ export const localGames: LocalGame[] = [
     description:
       '太空躲避生存：飞船左右移动躲避从顶部落下的陨石（大陨石中途可能分裂成小陨石），3 条命，收集护盾/慢动作/清屏炸弹道具，存活越久得分越高，背景星空滚动。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 78,
   },
@@ -1099,7 +1099,7 @@ export const localGames: LocalGame[] = [
     description:
       '经典纵向平台跳跃：角色自动跳跃，左右键/触摸控制水平移动（可穿墙），在普通/移动/易碎/弹簧四种平台间向上弹跳，屏幕随高度滚动，掉出底部即结束。',
     tags: ['GitHub 示例'],
-    group: 'GitHub 示例集成-第三批',
+    group: 'GitHub 示例集成',
     difficulty: '',
     sortOrder: 79,
   },
