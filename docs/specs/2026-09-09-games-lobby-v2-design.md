@@ -111,7 +111,7 @@ defineEmits<{ open: [game: LocalGame] }>()
 
 保留全部现有逻辑（`useListFilter` / `usePagination` / `useListShortcuts`）+ 新增：
 
-- `featuredGames`：固定 `localGames.filter(g => g.group === '核心精选').slice(0, 4)`，**仅搜索词非空时返回空数组**（分类切换不影响精选可见性，符合决策 5B「静态精选带不随筛选变化」）；
+- `featuredGames`：固定 `localGames.filter(g => g.group === '核心精选').slice(0, 4)`；**搜索词非空或分类切到非「全部」时返回空数组**（切分类时自动收起横带，避免在分类语境下列出跨分类的全局精选）；
 - `openRandomGame()`：从全量 `localGames` 随机抽一款，调用 `openGame`；
 - `activeCategoryName` 等受控 CategoryChips 包装。
 
@@ -178,3 +178,27 @@ useListShortcuts(`/` 键) ──── HallHero.expose.focus()
 - 不改 GameShell 与游戏内部（本轮 P0 + 收纳 → 下一轮精修）；
 - 不新增依赖；
 - 不再保留旧 HeroSection / SearchFilterBar（已删除，避免视觉/状态语义双轨）。
+
+## 10. 第二轮（2026-09-09 GameShell 精修 + 全量审计）
+
+### 10.1 精选横带显隐收口
+
+`featuredGames` 条件由「仅搜索词非空」收紧为「**搜索词非空或 `filters.category !== 'all'`**」。
+语义：核心精选是「门户首屏」的全局推荐位，只在浏览全量时出现；切到单分类后横带自动收起，网格直接呈现该分类内容。
+
+### 10.2 GameShell 信息栏重设计（决策 Q7A 落地）
+
+桌面（≥1024px）常驻 info 栏改为「**头行 + 内容滚动区**」的玻璃卡：
+
+- `aside.gshell__info`：`display:flex; flex-direction:column`，圆角/背景/border 视觉统一，`overflow:hidden`；
+- 头行 `.gshell__info-head`：mono 大写「玩法说明」标签 + `--gaccent` 强调色圆点 + 分隔线，`header` 语义标签，桌面显示、窄屏隐藏（窄屏仍由折叠钮承担标题）；
+- 内容区 `.gshell__info-body`：`flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin` —— 内容超高时独立滚动，头行保持可见（实测 idle-defense 桌面 info 781px 满高时滚动生效）；
+- 窄屏（<1024px）展开态：`body max-height: calc(42vh - 44px)`，toggle `flex-shrink:0`，超高内容同样收敛为内部滚动。
+
+### 10.3 全量布局审计
+
+80 款游戏页 × {375×812, 1440×900} 两个视口的脚本化全量审计（headless chromium，构建产物）：
+逐页采集 console/pageerror、文档横向滚动、`.gshell__stage/info/bar/foot/gs-card` 越界、info 折叠/展开状态。
+
+结果（两轮，含本次 info 重构后）：**0 页面错误、0 console error、0 越界、0 横向溢出**。
+代表深验：dino-runner（ratio=3 最扁横版）、tetris（0.56 竖版满高）、idle-defense（info 内容最长）等，桌面与 375 均健康。

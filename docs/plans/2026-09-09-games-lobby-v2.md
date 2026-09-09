@@ -112,8 +112,31 @@
 | 8 | `chore: 删除零引用的 HeroSection 与 SearchFilterBar` | 两个 `.vue` 删除 |
 | 9 | `docs: 大厅 v2 重构设计与实施计划落档` | `docs/specs/...` / `docs/plans/...` |
 
+## 第二轮（2026-09-09 GameShell 精修 + 全量审计）
+
+### Task 9: 精选横带显隐收口
+- [x] `GamesPage.featuredGames`：`searchKeyword` 或 `category !== 'all'` 时返回 `[]` → 切分类横带自动收起
+- Commit: `fix(games): 切到非「全部」分类时收起核心精选横带`
+
+### Task 10: GameShell 信息栏重设计
+- [x] 桌面 info 玻璃卡重构：`aside` flex column + `header` 头行（mono 玩法说明 + gaccent 圆点 + 分隔线）
+- [x] 内容超高时仅 `.gshell__info-body` 滚动，头行固定（实测 idle-defense 桌面 781px 满高滚动生效）
+- [x] 窄屏展开 `max-height: calc(42vh - 44px)` + toggle `flex-shrink:0`；头行窄屏隐藏
+- Commit: `feat(gameshell): 信息栏玻璃卡化（桌面头行 + 内容区独立滚动）`
+
+### Task 11: 80 款全量布局审计
+- [x] headless chromium 脚本遍历 80 款 × {375×812, 1440×900}，采集 console/pageerror、横向溢出、stage/info/bar/foot/card 越界
+- [x] 两轮审计（含 info 重构后）均 **0 问题**
+- [x] 浏览器深验代表游戏：dino-runner（ratio 3 横版）、tetris（ratio 0.56 竖版）、idle-defense（info 超长）
+- Commit: `test(gameshell): 全量布局审计脚本（80 游戏 × 2 视口，0 问题）`（脚本归档 .archive，不入库）
+
+## 验证（第二轮）
+- [x] `pnpm typecheck` / `pnpm lint` / `pnpm build` 零错误
+- [x] GamesPage 375 / 768 / 1024 / 1440 四档；精选带「全部显示 / 分类收起 / 搜索收起 / 清空恢复」切换正确
+- [x] GameShell 桌面 info 头行 + 滚动、窄屏折叠/展开滚动均正常
+
 ## 已知边界 / 留给下一轮
 
-- `featuredGames` 在分类筛选时仍显示全局核心精选（决策 5B「静态精选带不随筛选变化」的语义；如需「分类下自动收起」，需产品二次确认）
 - 网格中前 4 张会与精选横带重复（前几款恰好是 `sortOrder` 最小的核心精选），用户已确认接受
-- 后续如要切换到浅色主题，`GameCover` 与 `HallHero` 的硬编码 rgba 需要二次令牌化
+- 后续如要切换到浅色主题，`GameCover` 与 `HallHero` / `GameShell` 的硬编码 rgba 需要二次令牌化
+- GameShell 头行/浮层等视觉打磨依赖人眼验收（自动化已覆盖结构、溢出、错误面）
