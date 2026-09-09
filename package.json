@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "H5 游戏厅 — 19 款可发布的 HTML5 小游戏合集（响应式 + 触屏适配）",
+  "packageManager": "pnpm@10.23.0",
+  "description": "H5 游戏厅 — 80 款可游玩的 HTML5 小游戏合集（响应式 + 触屏适配）",
   "scripts": {
     "dev": "vite --port 5556",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.{ts,vue,js,css,json}\"",
@@ -33,6 +36,7 @@
     "typescript": "^5.0.0",
     "typescript-eslint": "^8.61.0",
     "vite": "^5.0.0",
+    "vitest": "^2.1.9",
     "vue-tsc": "^3.3.8"
   }
 }
