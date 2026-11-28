@@ -41,10 +41,10 @@ export default defineConfig({
             return 'vendor'
           }
           if (id.includes('@vueuse')) return 'vueuse-vendor'
-          // PixiJS 体积大，独立 chunk（仅 3 款 pixi 游戏按需加载）
-          if (id.includes('pixi.js') || id.includes('/pixi.js/') || id.includes('pixi/')) {
-            return 'pixi-vendor'
-          }
+          // PixiJS 不设 manualChunks：交给 Rollup 按动态导入自动生成共享 chunk。
+          // 若手动归并为大 vendor chunk，Vite 的预加载辅助函数会被 hoist 进该 chunk，
+          // 使入口/registry 静态依赖它，导致 PixiJS（~500KB）被 modulepreload 进首屏。
+          // 验收：dist/index.html 无 pixi 相关 modulepreload，入口/registry 无静态引用。
         },
       },
     },
