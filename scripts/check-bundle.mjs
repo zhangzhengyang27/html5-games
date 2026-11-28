@@ -30,6 +30,19 @@ export function checkBudget(totalBytes, budgetBytes = BUDGET_BYTES) {
   return { ok: totalBytes <= budgetBytes, totalBytes, budgetBytes }
 }
 
+/**
+ * 空引用集合视为异常：若 Vite 输出格式变化导致正则匹配不到资源，
+ * total=0 会静默 PASS 使守卫失效——必须显式 FAIL 让 CI 变红。
+ */
+export function ensureAssetsFound(assets) {
+  if (!assets.length) {
+    throw new Error(
+      'check-bundle: 未在 index.html 中解析到任何首屏 JS 引用——Vite 输出格式可能已变化，请人工核查解析正则',
+    )
+  }
+  return assets
+}
+
 function runMain() {
   const distDir = process.argv[2] ?? 'dist'
   const htmlPath = join(distDir, 'index.html')
@@ -37,7 +50,13 @@ function runMain() {
     console.error(`check-bundle: 未找到 ${htmlPath}，请先 pnpm build`)
     process.exit(1)
   }
-  const assets = parseFirstScreenAssets(readFileSync(htmlPath, 'utf8'))
+  let assets
+  try {
+    assets = ensureAssetsFound(parseFirstScreenAssets(readFileSync(htmlPath, 'utf8')))
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err)
+    process.exit(1)
+  }
   let total = 0
   for (const asset of assets) {
     const gz = gzipSync(readFileSync(join(distDir, asset)))

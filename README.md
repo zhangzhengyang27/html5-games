@@ -73,5 +73,5 @@ src/
 
 ## 说明
 
-- 图标字体走 `material-symbols` npm 包（自托管，无在线 API 依赖）；设计字体经 Google Fonts 加载并带系统字体兜底。
+- 图标为构建期内联 SVG（`scripts/generate-icons.mjs` 从 `@material-symbols/svg-300` 生成 29 个图标的 path 映射，无字体文件、无在线 API 依赖）；设计字体经 Google Fonts 加载并带系统字体兜底。
 - 79 款游戏封面由 `GameCover` 程序化生成（暗色基底 + 分类色辉光 + 确定性几何符号），零图片素材、款款不同。

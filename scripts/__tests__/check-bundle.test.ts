@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkBudget, parseFirstScreenAssets } from '../check-bundle.mjs'
+import { checkBudget, ensureAssetsFound, parseFirstScreenAssets } from '../check-bundle.mjs'
 
 const SAMPLE_HTML = `<!doctype html>
 <html>
@@ -40,5 +40,14 @@ describe('check-bundle 首屏体积守卫', () => {
     const r = checkBudget(2048, 1024)
     expect(r.totalBytes).toBe(2048)
     expect(r.budgetBytes).toBe(1024)
+  })
+
+  it('首屏引用集合为空时必须抛错（Vite 输出格式变化时守卫不得静默 PASS）', () => {
+    expect(() => ensureAssetsFound([])).toThrow(/未在 index\.html 中解析到任何首屏 JS/)
+  })
+
+  it('非空引用集合原样通过', () => {
+    const assets = ['/assets/index-entry-bbb.js']
+    expect(ensureAssetsFound(assets)).toEqual(assets)
   })
 })
