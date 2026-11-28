@@ -5,11 +5,11 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 const NAMES = [
   'apps',
   'arrow_back',
-  'arrow_forward',
   'casino',
   'chevron_left',
   'chevron_right',
@@ -48,7 +48,9 @@ const ALIASES = {
 
 const require = createRequire(import.meta.url)
 const pkgDir = require.resolve('@material-symbols/svg-300/package.json')
-const outDir = new URL('.', 'file://' + pkgDir).pathname + 'outlined/'
+// require.resolve 返回纯文件系统路径，直接用 node:path 拼接即可
+// （旧写法 new URL('.', 'file://' + pkgDir) 在路径含空格/非 ASCII 时会因 percent-encoding 出错）
+const outDir = join(dirname(pkgDir), 'outlined') + '/'
 
 const entries = []
 for (const name of NAMES) {

@@ -1,47 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { ICON_NAMES, getIconSvg } from '@/components/common/iconPaths'
+import { scanUsedIconNames } from '@/components/common/__tests__/msIconsScan'
 
-/** 全站实际使用的图标全集（审计于 2026-11-28：src/** 与 index.html 的 ms:* 引用） */
-const EXPECTED_NAMES = [
-  'apps',
-  'arrow_back',
-  'arrow_forward',
-  'casino',
-  'chevron_left',
-  'chevron_right',
-  'close',
-  'close_fullscreen',
-  'error',
-  'expand_content',
-  'expand_less',
-  'expand_more',
-  'extension',
-  'grid_on',
-  'info',
-  'keyboard',
-  'music_note',
-  'music_off',
-  'pause',
-  'play_arrow',
-  'restart_alt',
-  'search',
-  'search_off',
-  'sports_esports',
-  'star',
-  'toys',
-  'undo',
-  'videogame_asset_off',
-  'volume_off',
-  'volume_up',
-  'workspace_premium',
-] as const
+/** 全站源码中实际使用的图标名（扫描 ms: 引用，注释不计入） */
+const usedIcons = [...scanUsedIconNames()].sort()
+/** 当前内置映射覆盖的图标名 */
+const coveredIcons = [...ICON_NAMES].sort()
 
 describe('iconPaths（AppIcon 内置 SVG 映射）', () => {
-  it('ICON_NAMES 覆盖全站实际使用的图标，且无多余', () => {
-    expect([...ICON_NAMES].sort()).toEqual([...EXPECTED_NAMES].sort())
+  it('全站实际使用的 ms: 图标与 ICON_NAMES 完全一致（双向防漂移：漏生成或图标闲置都变红）', () => {
+    expect(usedIcons).toEqual(coveredIcons)
   })
 
-  it.each(EXPECTED_NAMES)('%s 渲染为非空 SVG 内容', (name) => {
+  it.each(coveredIcons)('%s 渲染为非空 SVG 内容', (name) => {
     const svg = getIconSvg(name)
     expect(svg).not.toBeNull()
     expect(svg).toContain('<path')
@@ -53,7 +24,7 @@ describe('iconPaths（AppIcon 内置 SVG 映射）', () => {
   })
 
   it('SVG 内容不携带硬编码颜色（由 currentColor 接管主题色）', () => {
-    for (const name of EXPECTED_NAMES) {
+    for (const name of coveredIcons) {
       expect(getIconSvg(name)).not.toMatch(/fill="#|stroke="#/)
     }
   })
