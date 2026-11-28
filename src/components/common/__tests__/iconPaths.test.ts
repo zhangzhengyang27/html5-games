@@ -10,7 +10,9 @@ const EXPECTED_NAMES = [
   'chevron_left',
   'chevron_right',
   'close',
+  'close_fullscreen',
   'error',
+  'expand_content',
   'expand_less',
   'expand_more',
   'extension',
@@ -35,7 +37,7 @@ const EXPECTED_NAMES = [
 ] as const
 
 describe('iconPaths（AppIcon 内置 SVG 映射）', () => {
-  it('ICON_NAMES 覆盖全站 29 个实际使用的图标，且无多余', () => {
+  it('ICON_NAMES 覆盖全站实际使用的图标，且无多余', () => {
     expect([...ICON_NAMES].sort()).toEqual([...EXPECTED_NAMES].sort())
   })
 

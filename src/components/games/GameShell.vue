@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
 import { useGameBgm } from '@/composables/useGameBgm'
+import { createFullscreenController } from '@/composables/useFullscreen'
 
 /**
  * GameShell — 统一的游戏舞台外壳。
@@ -95,10 +96,21 @@ function onRestart() {
 function onPause() {
   emit('togglePause')
 }
+
+/** 全屏：整壳（含 HUD 与 info 栏）进入全屏；不支持的环境（iOS Safari）按钮不渲染 */
+const shellRoot = ref<HTMLElement | null>(null)
+const {
+  isSupported: fullscreenSupported,
+  isFullscreen: fullscreenActive,
+  toggle: toggleFullscreen,
+  sync: syncFullscreen,
+} = createFullscreenController(document)
+onMounted(() => document.addEventListener('fullscreenchange', syncFullscreen))
+onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreen))
 </script>
 
 <template>
-  <div class="gshell" :style="accentStyle">
+  <div ref="shellRoot" class="gshell" :style="accentStyle">
     <div class="gshell__bg" aria-hidden="true"></div>
 
     <!-- 顶栏 -->
@@ -149,6 +161,19 @@ function onPause() {
           @click="onRestart"
         >
           <AppIcon icon="ms:restart_alt" :size="18" />
+        </button>
+        <button
+          v-if="fullscreenSupported"
+          class="gshell__btn"
+          type="button"
+          :title="fullscreenActive ? '退出全屏' : '全屏'"
+          :aria-pressed="fullscreenActive"
+          @click="toggleFullscreen(shellRoot!)"
+        >
+          <AppIcon
+            :icon="fullscreenActive ? 'ms:close_fullscreen' : 'ms:expand_content'"
+            :size="18"
+          />
         </button>
       </div>
     </header>
