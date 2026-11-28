@@ -148,6 +148,16 @@ function onCardClick(e: MouseEvent) {
   line-height: 1.5;
 }
 
+/* 需键盘角标：左下中性配色（与右上精选角标区分） */
+.game-card__badge--kb {
+  top: auto;
+  right: auto;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  border-color: rgb(var(--color-text-rgb) / 0.22);
+  color: rgb(var(--color-text-rgb) / 0.78);
+}
+
 /* ─── 播放浮层 ─── */
 .game-card__play {
   position: absolute;
