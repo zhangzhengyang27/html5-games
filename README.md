@@ -39,9 +39,10 @@ src/
 │   ├── GamesPage.vue    # 大厅：搜索防抖 / 分类筛选 / 随机排序 / URL 深链 / 键盘导航
 │   └── GameDetailPage.vue # 详情：import.meta.glob 静态映射，无运行时 SFC 编译器
 ├── components/
+│   ├── ErrorFallback.vue # 详情页渲染异常降级（重试界面）
 │   ├── games/           # GameShell（统一外壳）/ HallHero（首屏）/ GameCard / GameCover（程序化封面，gameCoverRender + coverEncode.worker）
 │   ├── layout/          # AppHeader / Pagination / SiteFooter
-│   └── common/          # AppIcon / AppButton / AppInput / CategoryChips / ErrorFallback（详情页渲染降级）
+│   └── common/          # AppIcon / AppButton / AppInput / CategoryChips
 ├── composables/         # useGameAudio / useGameBgm / useCanvas(Stage) / useAnimationLoop / 列表类
 ├── config/games.ts      # 游戏元数据（分类 / 分组 / 标签 / 排序）
 ├── router/index.ts      # /games 大厅与 /game/:id 整屏游戏页

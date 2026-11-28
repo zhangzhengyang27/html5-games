@@ -28,7 +28,7 @@ interface ChipItem {
   accent?: 'primary' | 'secondary' | 'tertiary' | 'error'
   /** 数量徽标（可选） */
   count?: number
-  /** lucide / material-symbols 图标名（可选） */
+  /** AppIcon 图标名（内置 SVG 集合，见 iconPaths.ts）（可选） */
   icon?: string
 }
 
