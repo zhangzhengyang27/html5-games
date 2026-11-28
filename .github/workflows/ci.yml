@@ -34,6 +34,10 @@ jobs:
       - name: 构建
         run: pnpm build
 
+      # 图标生成一致性：改生成器 NAMES 后忘记重新生成会在此变红
+      - name: 图标生成一致性校验
+        run: pnpm icons:generate && git diff --exit-code src/components/common/iconPaths.ts
+
       # 首屏体积守卫：任何把大依赖带回首屏的改动都会在此变红
       - name: 首屏体积守卫
         run: node scripts/check-bundle.mjs dist
