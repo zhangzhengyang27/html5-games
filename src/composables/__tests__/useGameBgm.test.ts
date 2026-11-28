@@ -54,7 +54,7 @@ describe('useGameBgm 计划生成（纯函数）', () => {
     }
   })
 
-  it('80 款游戏标题至少分化出 4 种速度与 6 首不同曲子', () => {
+  it('79 款游戏标题至少分化出 4 种速度与 6 首不同曲子', () => {
     const titles = ['五子棋', '贪吃蛇', '飞机大战', '俄罗斯方块', '坦克大战', '泡泡风暴', '接水管', '是男人就下 100 层']
     const plans = titles.map((t) => createBgmPlan(t))
     expect(new Set(plans.map((p) => p.tempo)).size).toBeGreaterThanOrEqual(4)
