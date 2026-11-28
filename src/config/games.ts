@@ -10,6 +10,8 @@
  * 源码落盘 `src/games/`，列表页与详情页完全依靠本地配置 + 磁盘 .vue 渲染，不依赖后端。
  */
 
+import type { ComputedRef, InjectionKey } from 'vue'
+
 /** 游戏类型：益智 / 棋牌 / 动作 / 休闲 */
 export type GameCategory = 'puzzle' | 'board' | 'action' | 'casual'
 
@@ -28,6 +30,8 @@ export interface LocalGame {
   group: string
   difficulty: string
   sortOrder: number
+  /** 仅键盘可玩（无指针/触屏交互，触屏设备需提示；口径与 README「14 款键盘专用」一致） */
+  keyboardOnly?: boolean
 }
 
 export interface GameCategoryMeta {
@@ -74,6 +78,9 @@ export const localGameCategories: GameCategoryMeta[] = [
 ]
 
 export const localGameCategoryMap = new Map(localGameCategories.map((c) => [c.id, c]))
+
+/** GameDetailPage → GameShell：当前游戏是否仅键盘可玩（触屏设备需提示；单数据源在 LocalGame.keyboardOnly） */
+export const KEYBOARD_ONLY_GAME: InjectionKey<ComputedRef<boolean>> = Symbol('keyboard-only-game')
 
 export const localGames: LocalGame[] = [
   {
@@ -363,6 +370,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'crossy-road-game',
+    keyboardOnly: true,
     category: 'casual',
     engine: 'game',
     library: 'showcase',
@@ -402,6 +410,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'bounce-ball-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -415,6 +424,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'super-mario-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -428,6 +438,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'zelda-adventure-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -441,6 +452,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'commando-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -454,6 +466,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'shootemup-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -467,6 +480,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'space-shooter-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -545,6 +559,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'roguelike-dungeon-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -558,6 +573,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'metroidvania-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -571,6 +587,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'maze-survival-game',
+    keyboardOnly: true,
     category: 'puzzle',
     engine: 'game',
     library: 'showcase',
@@ -611,6 +628,7 @@ export const localGames: LocalGame[] = [
   // ─── 经典游戏精选集成（20 款，原生 Canvas/DOM 重写，覆盖益智/动作/休闲） ───
   {
     id: 'sokoban-game',
+    keyboardOnly: true,
     category: 'puzzle',
     engine: 'game',
     library: 'showcase',
@@ -676,6 +694,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'pacman-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -689,6 +708,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'bomberman-game',
+    keyboardOnly: true,
     category: 'action',
     engine: 'game',
     library: 'showcase',
@@ -963,6 +983,7 @@ export const localGames: LocalGame[] = [
   },
   {
     id: 'typing-game',
+    keyboardOnly: true,
     category: 'casual',
     engine: 'game',
     library: 'showcase',

@@ -59,4 +59,25 @@ describe('config/games 数据完整性', () => {
   it('localGameCategoryMap 覆盖全部分类', () => {
     expect(localGameCategoryMap.size).toBe(localGameCategories.length)
   })
+
+  it('keyboardOnly 恰好标记 14 款键盘专用游戏（触屏不可玩口径，与 README 一致）', () => {
+    const expected = new Set([
+      'bomberman-game',
+      'bounce-ball-game',
+      'commando-game',
+      'crossy-road-game',
+      'maze-survival-game',
+      'metroidvania-game',
+      'pacman-game',
+      'roguelike-dungeon-game',
+      'shootemup-game',
+      'sokoban-game',
+      'space-shooter-game',
+      'super-mario-game',
+      'typing-game',
+      'zelda-adventure-game',
+    ])
+    const marked = new Set(localGames.filter((g) => g.keyboardOnly).map((g) => g.id))
+    expect(marked).toEqual(expected)
+  })
 })

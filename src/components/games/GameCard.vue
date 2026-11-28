@@ -69,6 +69,12 @@ function onCardClick(e: MouseEvent) {
         精选
       </span>
 
+      <!-- 需键盘角标（左下，避开右上精选与左上分类 pill）：触屏用户点开前即知 -->
+      <span v-if="game.keyboardOnly" class="game-card__badge game-card__badge--kb">
+        <AppIcon icon="ms:keyboard" :size="11" />
+        需键盘
+      </span>
+
       <!-- 播放浮层：hover / 键盘选中 / 触屏按压（标题与分类由封面承载） -->
       <div class="game-card__play" aria-hidden="true">
         <span class="game-card__play-btn">

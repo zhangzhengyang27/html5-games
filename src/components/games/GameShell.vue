@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
+import { KEYBOARD_ONLY_GAME } from '@/config/games'
 import { useGameAudio } from '@/composables/useGameAudio'
 import { useGameBgm } from '@/composables/useGameBgm'
 import { createFullscreenController } from '@/composables/useFullscreen'
@@ -50,6 +51,8 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
+/** 当前游戏是否仅键盘可玩（由 GameDetailPage 经 KEYBOARD_ONLY_GAME 提供） */
+const keyboardOnly = inject(KEYBOARD_ONLY_GAME, computed(() => false))
 const { muted, toggleMute, unlock } = useGameAudio()
 const bgm = useGameBgm()
 const { enabled: bgmEnabled } = bgm
@@ -214,6 +217,10 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
           />
         </button>
         <div class="gshell__info-body">
+          <p v-if="keyboardOnly" class="gshell__kb-note">
+            <AppIcon icon="ms:keyboard" :size="14" />
+            本游戏需要实体键盘操作，触屏设备暂无法游玩
+          </p>
           <slot name="info" />
         </div>
       </aside>
@@ -437,6 +444,25 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
   overscroll-behavior: contain;
   scrollbar-width: thin;
   padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+/* 仅键盘可玩提示（amber 弱底色，置于 info 内容最上方） */
+.gshell__kb-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: rgb(var(--color-accent-amber-rgb) / 0.08);
+  border: 1px solid rgb(var(--color-accent-amber-rgb) / 0.3);
+  color: rgb(var(--color-accent-amber-rgb));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.gshell__kb-note .app-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 /* 窄屏折叠开关：桌面隐藏，仅 <1024px 显示 */

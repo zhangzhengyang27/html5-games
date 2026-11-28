@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, defineComponent, h, onErrorCaptured, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, defineComponent, h, onErrorCaptured, provide, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import ErrorFallback from '@/components/ErrorFallback.vue'
-import { localGamesMap } from '@/config/games'
+import { KEYBOARD_ONLY_GAME, localGamesMap } from '@/config/games'
 import { gameModules } from '@/games/registry'
 
 defineOptions({ name: 'GameDetailPage' })
@@ -29,6 +29,12 @@ const GameLoading = defineComponent({
 
 const gameId = computed(() => route.params.id as string)
 const game = computed(() => localGamesMap.get(gameId.value))
+
+// 单数据源（config 的 keyboardOnly 字段）下发到 GameShell，避免 14 款游戏逐个传参造成漂移
+provide(
+  KEYBOARD_ONLY_GAME,
+  computed(() => game.value?.keyboardOnly === true),
+)
 
 /** 加载失败 / 渲染异常信息（Error 对象或字符串） */
 const loadError = ref('')
