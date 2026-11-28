@@ -384,8 +384,9 @@ function onPause() {
   color: rgb(var(--color-text-secondary-rgb) / 0.78);
 }
 
-.gshell__info-head :deep(.material-symbols-outlined) {
-  font-size: 15px;
+.gshell__info-head :deep(.app-icon) {
+  width: 15px;
+  height: 15px;
   color: var(--gaccent);
 }
 

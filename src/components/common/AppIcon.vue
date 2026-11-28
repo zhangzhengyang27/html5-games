@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { HTMLAttributes } from 'vue'
+import { getIconSvg } from './iconPaths'
 
 interface Props {
-  /** Material Symbols 图标名。支持的前缀：
+  /** 图标名。支持的前缀：
    *  - `ms:<name>` (推荐简写，如 `ms:search`、`ms:arrow_forward`)
    *  - `material-symbols:<name>` (完整前缀，向后兼容)
    *  - 无前缀 (直接传图标名，如 `search`)
+   *
+   * 渲染为内置内联 SVG（见 iconPaths.ts，由 scripts/generate-icons.mjs 生成），
+   * 颜色跟随 currentColor；未知图标名渲染空 SVG。
    */
   icon: string
   /** Icon size in pixels (default: 20) */
@@ -25,12 +29,7 @@ const sizeValue = computed(() => {
   return Number.isNaN(parsed) ? 20 : parsed
 })
 
-/**
- * 从 icon prop 中提取 Material Symbols 字体 ligature 名称。
- * - `ms:arrow_forward` → `arrow_forward`
- * - `material-symbols:arrow-forward` → `arrow_forward`（横线转下划线）
- * - `search` → `search`
- */
+/** `ms:arrow_forward` → `arrow_forward`；`material-symbols:arrow-forward` → `arrow_forward`（横线转下划线） */
 const iconName = computed(() => {
   let name = props.icon
   if (name.startsWith('ms:')) {
@@ -38,17 +37,21 @@ const iconName = computed(() => {
   } else if (name.startsWith('material-symbols:')) {
     name = name.slice('material-symbols:'.length)
   }
-  // Material Symbols 字体 ligature 使用下划线命名
   return name.replace(/-/g, '_')
 })
+
+const svgContent = computed(() => getIconSvg(iconName.value) ?? '')
 </script>
 
 <template>
-  <span
-    class="material-symbols-outlined"
+  <svg
+    class="app-icon"
     :class="$props.class"
-    :style="{ fontSize: `${sizeValue}px` }"
+    :width="sizeValue"
+    :height="sizeValue"
+    viewBox="0 -960 960 960"
+    fill="currentColor"
     aria-hidden="true"
-    >{{ iconName }}</span
-  >
+    v-html="svgContent"
+  />
 </template>

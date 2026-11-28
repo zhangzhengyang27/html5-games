@@ -51,6 +51,14 @@ export default tseslint.config(
     },
   },
 
+  // Node 运行的构建辅助脚本
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+
   // 全局规则调整
   {
     rules: {

@@ -320,9 +320,10 @@ function clearSearch() {
   color: rgb(var(--color-text-rgb));
 }
 
-.hall-hero__featured-title :deep(.material-symbols-outlined) {
+.hall-hero__featured-title :deep(.app-icon) {
   color: rgb(var(--color-accent-amber-rgb));
-  font-size: 18px;
+  width: 18px;
+  height: 18px;
 }
 
 .hall-hero__featured-meta {
