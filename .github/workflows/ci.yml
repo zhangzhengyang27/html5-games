@@ -33,3 +33,7 @@ jobs:
 
       - name: 构建
         run: pnpm build
+
+      # 首屏体积守卫：任何把大依赖带回首屏的改动都会在此变红
+      - name: 首屏体积守卫
+        run: node scripts/check-bundle.mjs dist
