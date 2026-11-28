@@ -184,7 +184,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
     <!-- 主体：舞台 + 信息栏 -->
     <main class="gshell__body">
       <div class="gshell__stagewrap">
-        <div class="gshell__stage">
+        <div class="gshell__stage" role="application" :aria-label="`${title} 游戏舞台`">
           <slot />
         </div>
         <!-- 浮层置于舞台之外：舞台按 ratio 缩放后可能很扁（横版手游），
