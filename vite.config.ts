@@ -25,6 +25,11 @@ export default defineConfig({
         // chunk 命名：vendor 与业务入口区分，缓存友好
         chunkFileNames: (chunkInfo) => {
           const name = chunkInfo.name ?? 'chunk'
+          // Pixi 库的 barrel 模块名恰好是 index，会给共享 chunk 生成与应用入口
+          // 同名的 index-*.js，排查产物时极易混淆；统一加 pixi- 前缀
+          if (chunkInfo.moduleIds?.some((id) => id.includes('pixi.js') || id.includes('/pixi/'))) {
+            return `assets/pixi-${name}-[hash].js`
+          }
           if (name.includes('vendor')) {
             return `assets/vendor-${name}-[hash].js`
           }
